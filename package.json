@@ -31,7 +31,7 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "patch-package"
   },
-  "version": "0.5.3",
+  "version": "1.0.0",
   "expo": {
     "autolinking": {
       "nativeModulesDir": "./modules"

@@ -36,7 +36,7 @@ Changes to Kotlin code in `modules/blink-immi/` need a native rebuild (`npm run 
 - User-facing error messages (`BlinkError`) are in English.
 
 **Live view (the reason for the native module):** Blink live view is not HTTP/HLS.
-1. JS `startLiveview()` POSTs a liveview session and parses the `immis://host:port/<connId>__IMDS_...?client_id=N` URL. `rms.blink.amazon.dev` relays get `verifyTls: true`; classic IP / `immedia-semi` relays get `verifyTls: false` (their certs don't match the host; blinkpy does the same).
+1. JS `startLiveview()` POSTs a liveview session and parses the `immis://host:port/<connId>__IMDS_...?client_id=N` URL. `rms.blink.amazon.dev` relays have ordinary certificates; classic IP / `immedia-semi` relays get `blinkCert: true`, which also accepts Blink's one self-signed certificate, pinned by public key (`BLINK_RELAY_KEY_SHA256`, in the Kotlin module and `desktop/src/main/immi.ts`). Seen on one account so far; relays elsewhere may differ, in which case live view refuses to connect. Never go back to accepting any certificate.
 2. `modules/blink-immi` (Kotlin, `BlinkImmiModule.kt`) opens TLS to the relay, sends a 122-byte IMMI auth header, reads 9-byte-header framed packets (type `0x00` payloads starting with `0x47` are MPEG-TS; `0x08` means the relay rejected the session), and sends keepalives (`0x0A` every 10 s, `0x12` every 1 s; the relay drops silent consumers after ~15 s).
 3. The TS bytes are re-served on a loopback HTTP server `http://127.0.0.1:<port>/live.ts`, which `expo-video` plays.
 4. Several streams can run at once (multi-camera grid): every native call takes a JS-chosen stream id (`cam-<cameraId>`) and every `onImmiEvent` carries it; `addImmiListener(id, ...)` filters by id.

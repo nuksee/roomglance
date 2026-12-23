@@ -2,7 +2,8 @@
  * A pretend Blink (sign-in, REST, live relay) to try the desktop app without
  * an account. Listens on 443 for the real host names, so it needs:
  *   - api.oauth.blink.com and rest-prod.immedia-semi.com -> 127.0.0.1 in hosts
- *   - test/fake-blink.pem + .key, a certificate for both names, and the app
+ *   - test/fake-blink.pem + .key, a certificate for both names and the
+ *     address 127.0.0.1 (the relay), and the app
  *     started with NODE_EXTRA_CA_CERTS=test/fake-blink.pem
  *   - ffmpeg on PATH
  * Sign in with any email, password "right", code "123456".

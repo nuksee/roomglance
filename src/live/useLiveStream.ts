@@ -173,7 +173,7 @@ export function useLiveStream({
           clientId: lv.clientId,
           liveviewToken: lv.liveviewToken,
           connId: lv.connId,
-          verifyTls: lv.verifyTls,
+          blinkCert: lv.blinkCert,
         });
         if (cancelled) void stopImmi(streamId);
         else setLocalUrl(url);

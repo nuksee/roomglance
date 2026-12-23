@@ -59,7 +59,7 @@ export type LiveviewSession = {
   liveviewToken: string;
   commandId: number;
   networkId: number;
-  verifyTls: boolean;
+  blinkCert: boolean;
   relayKind: string;
 };
 
@@ -596,8 +596,8 @@ export async function startLiveview(
       liveviewToken: data.liveview_token,
       commandId: Number(data.command_id ?? data.id ?? 0),
       networkId: camera.networkId,
-      // rms relays have valid certs; classic IP/immedia relays do not.
-      verifyTls: isRms,
+      // Classic IP/immedia relays use Blink's own self-signed certificate.
+      blinkCert: !isRms,
       relayKind: isRms ? 'rms' : isIp ? 'IP' : 'immedia',
     },
   };

@@ -23,7 +23,10 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
-import java.security.SecureRandom
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.Certificate
+import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -32,11 +35,21 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
+
+/**
+ * SHA-256 of the public key in the self-signed certificate of Blink's classic
+ * relays (CN=*.immedia-semi.com, valid 2017 to 2039), as seen on 2026-12-23.
+ * Same value in desktop/src/main/immi.ts.
+ */
+private const val BLINK_RELAY_KEY_SHA256 = "661394beadc70ca404e45a3a74a26a3adedd557869e9d10467e154b9ecd5c456"
 
 class ImmiStartOptions : Record {
   @Field var host: String = ""
@@ -45,7 +58,7 @@ class ImmiStartOptions : Record {
   @Field var clientId: Int = 0
   @Field var liveviewToken: String = ""
   @Field var connId: String = ""
-  @Field var verifyTls: Boolean = true
+  @Field var blinkCert: Boolean = false
 }
 
 /**
@@ -430,34 +443,54 @@ class BlinkImmiModule : Module() {
     }
   }
 
+  /**
+   * TLS to the relay, always verified: either an ordinary certificate valid
+   * for the host or, on classic relays (`blinkCert`), the one self-signed
+   * certificate Blink uses for them. Nothing is sent before that check.
+   */
   private fun connectTls(options: ImmiStartOptions): Socket {
-    val factory = if (options.verifyTls) {
-      SSLContext.getDefault().socketFactory
-    } else {
-      // Classic IP / immedia-semi relays present certs that are not valid for
-      // the host Blink returns; blinkpy dials them unverified too. Only used
-      // when JS passes verifyTls=false for those relay kinds.
-      val trustAll = arrayOf<TrustManager>(object : X509TrustManager {
-        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
-        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
-        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-      })
-      SSLContext.getInstance("TLS").apply { init(null, trustAll, SecureRandom()) }.socketFactory
-    }
-    val socket = factory.createSocket() as SSLSocket
-    socket.connect(InetSocketAddress(options.host, options.port), 15_000)
-    socket.soTimeout = 30_000
-    if (options.verifyTls) {
-      // An unconnected SSLSocket checks the chain but not the hostname, and
-      // may skip SNI. Ask for both explicitly.
-      socket.sslParameters = socket.sslParameters.apply {
-        endpointIdentificationAlgorithm = "HTTPS"
-        serverNames = listOf(SNIHostName(options.host))
+    val system = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+      .apply { init(null as KeyStore?) }
+      .trustManagers.filterIsInstance<X509TrustManager>().first()
+    fun isBlinkCert(cert: Certificate) = options.blinkCert && sha256Hex(cert.publicKey.encoded) == BLINK_RELAY_KEY_SHA256
+    val trust = object : X509TrustManager {
+      override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) =
+        system.checkClientTrusted(chain, authType)
+      override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+        if (!isBlinkCert(chain[0])) system.checkServerTrusted(chain, authType)
       }
+      override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers
     }
-    socket.startHandshake()
-    return socket
+    val factory = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(trust), null) }.socketFactory
+    val socket = factory.createSocket() as SSLSocket
+    try {
+      socket.connect(InetSocketAddress(options.host, options.port), 15_000)
+      socket.soTimeout = 30_000
+      if (options.host.any { it.isLetter() } && ':' !in options.host) {
+        // An unconnected SSLSocket may skip SNI, so ask for it.
+        socket.sslParameters = socket.sslParameters.apply { serverNames = listOf(SNIHostName(options.host)) }
+      }
+      try {
+        socket.startHandshake()
+      } catch (e: SSLHandshakeException) {
+        if (generateSequence<Throwable>(e) { it.cause }.any { it is CertificateException }) throw unverified()
+        throw e
+      }
+      // The handshake checks who issued a certificate, not the name on it.
+      if (!isBlinkCert(socket.session.peerCertificates[0]) &&
+        !HttpsURLConnection.getDefaultHostnameVerifier().verify(options.host, socket.session)
+      ) throw unverified()
+      return socket
+    } catch (e: Exception) {
+      runCatching { socket.close() }
+      throw e
+    }
   }
+
+  private fun unverified() = IllegalStateException("could not confirm that this is Blink's video server")
+
+  private fun sha256Hex(bytes: ByteArray) =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
   /** 122-byte IMMI auth header; layout per blinkpy API.md. */
   private fun buildAuthHeader(options: ImmiStartOptions): ByteArray {

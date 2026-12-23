@@ -28,9 +28,11 @@ every 1 s). Expo Go cannot do any of this, hence
 `modules/blink-immi/` (Kotlin). It re-serves the MPEG-TS over a loopback
 HTTP server (`http://127.0.0.1:<port>/live.ts`) for expo-video/ExoPlayer.
 
-Classic IP/immedia relays present certificates that are not valid for the
-host Blink returns; like blinkpy, those are dialed with TLS verification
-off. `rms.blink.amazon.dev` relays are verified.
+Every relay is verified before anything is sent to it. Classic IP/immedia
+relays present a self-signed Blink certificate, so the apps accept only the one
+seen so far, by its public key. `rms.blink.amazon.dev` relays have ordinary
+certificates. If a relay uses a different one, live view stops with "could not
+confirm that this is Blink's video server" until the key is updated.
 
 ## Features
 

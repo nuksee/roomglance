@@ -1,4 +1,5 @@
 import { connect, type TLSSocket } from 'node:tls';
+import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 
 /**
@@ -13,7 +14,8 @@ export type ImmiOptions = {
   clientId: number;
   liveviewToken: string;
   connId: string;
-  verifyTls: boolean;
+  /** Also accept the certificate of Blink's classic relays (see BLINK_RELAY_KEY_SHA256). */
+  blinkCert: boolean;
 };
 
 type Handlers = {
@@ -22,6 +24,12 @@ type Handlers = {
   /** Called once when the relay goes away by itself, never after stop(). */
   onEnd: (error: string | null) => void;
 };
+
+/**
+ * SHA-256 of the public key in the self-signed certificate of Blink's classic
+ * relays. Same value, and where it comes from, in BlinkImmiModule.kt.
+ */
+const BLINK_RELAY_KEY_SHA256 = '661394beadc70ca404e45a3a74a26a3adedd557869e9d10467e154b9ecd5c456';
 
 const HEADER = 9;
 const MAX_PAYLOAD = 4_000_000;
@@ -76,12 +84,14 @@ export class ImmiStream {
       host: options.host,
       port: options.port,
       servername: isIP(options.host) ? undefined : options.host,
-      // Classic IP / immedia-semi relays have certificates that don't match
-      // the host Blink returns; blinkpy and the phone app do the same.
-      rejectUnauthorized: options.verifyTls,
+      // Checked in isBlink() instead, before anything is sent.
+      rejectUnauthorized: false,
     });
     this.socket.setTimeout(CONNECT_TIMEOUT_MS, () => this.end('the camera relay stopped answering'));
-    this.socket.on('secureConnect', () => this.onConnected(options));
+    this.socket.on('secureConnect', () => {
+      if (this.isBlink(options)) this.onConnected(options);
+      else this.end("could not confirm that this is Blink's video server");
+    });
     this.socket.on('data', (chunk) => this.onData(chunk));
     this.socket.on('error', (e: NodeJS.ErrnoException) => this.end(e.code ?? e.message));
     this.socket.on('close', () => this.end(null));
@@ -122,6 +132,13 @@ export class ImmiStream {
 
   private write(packet: Buffer) {
     if (!this.done) this.socket.write(packet);
+  }
+
+  /** An ordinary certificate valid for the host, or Blink's own on classic relays. */
+  private isBlink(options: ImmiOptions) {
+    if (this.socket.authorized) return true;
+    const key = this.socket.getPeerX509Certificate()?.publicKey.export({ type: 'spki', format: 'der' });
+    return options.blinkCert && !!key && createHash('sha256').update(key).digest('hex') === BLINK_RELAY_KEY_SHA256;
   }
 
   private onConnected(options: ImmiOptions) {

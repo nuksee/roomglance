@@ -13,11 +13,11 @@ export type ImmiStartOptions = {
   /** Connection id: URL path tail before "__" (e.g. before __IMDS_). */
   connId: string;
   /**
-   * Verify the relay TLS certificate. True for rms.blink.amazon.dev relays;
-   * false for classic IP / immedia-semi relays whose certs are not
-   * hostname-valid (same behaviour as blinkpy).
+   * Also accept the self-signed certificate of Blink's classic (IP /
+   * immedia-semi) relays, recognised by its key. False for
+   * rms.blink.amazon.dev relays, which have ordinary certificates.
    */
-  verifyTls: boolean;
+  blinkCert: boolean;
 };
 
 /** Every event carries the stream id passed to `startImmi`. */
