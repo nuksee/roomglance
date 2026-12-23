@@ -27,6 +27,7 @@ const HEADER = 9;
 const MAX_PAYLOAD = 4_000_000;
 const CONNECT_TIMEOUT_MS = 15_000;
 const IDLE_TIMEOUT_MS = 30_000;
+const TALK_TIMEOUT_MS = 3_000;
 
 export function packetHeader(type: number, payloadLength: number, sequence: number): Buffer {
   const buf = Buffer.alloc(HEADER);
@@ -65,6 +66,7 @@ export class ImmiStream {
   private done = false;
   private pending: Buffer[] = [];
   private pendingBytes = 0;
+  private talkAccepted: (() => void) | null = null;
 
   constructor(
     options: ImmiOptions,
@@ -88,6 +90,38 @@ export class ImmiStream {
   stop() {
     this.done = true;
     this.cleanup();
+  }
+
+  /**
+   * Push to talk, as in the Kotlin twin: 0x17 with sequence 3 opens the
+   * camera's speaker and 0x18 accepts; then one ADTS AAC frame (16 kHz mono)
+   * per 0x05 packet, counted from 0; 0x17 with sequence 4 closes it.
+   */
+  startTalk(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.talkAccepted = null;
+        reject(new Error('The camera did not accept talk. Try again.'));
+      }, TALK_TIMEOUT_MS);
+      this.talkAccepted = () => {
+        clearTimeout(timer);
+        this.talkAccepted = null;
+        resolve();
+      };
+      this.write(packetHeader(0x17, 0, 3));
+    });
+  }
+
+  sendTalk(adts: Buffer, sequence: number) {
+    this.write(Buffer.concat([packetHeader(0x05, adts.length, sequence), adts]));
+  }
+
+  stopTalk() {
+    this.write(packetHeader(0x17, 0, 4));
+  }
+
+  private write(packet: Buffer) {
+    if (!this.done) this.socket.write(packet);
   }
 
   private onConnected(options: ImmiOptions) {
@@ -121,6 +155,7 @@ export class ImmiStream {
       buf = buf.subarray(HEADER + length);
       // 0x08: the relay refused this session (new rms relays, blinkpy #1375).
       if (type === 0x08) return this.end('the relay rejected the session');
+      if (type === 0x18) this.talkAccepted?.();
       if (type === 0x00 && length > 0 && payload[0] === 0x47) this.handlers.onVideo(payload);
     }
     this.pending = buf.length ? [buf] : [];

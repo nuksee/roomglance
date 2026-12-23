@@ -61,14 +61,17 @@ An Electron app with its own `package.json` and `node_modules`; the root `tsconf
 - `src/main/immi.ts` is the TypeScript twin of `BlinkImmiModule.kt`; change header, framing or keepalives in both.
 - Tokens never leave the main process. The window calls the methods in `src/ipc.ts` and reads video from `blink://app/live/<streamId>` (no local port), played by mpegts.js.
 - The honest-live-state rules below apply. "Live" follows the playback clock in `src/renderer/useLive.ts`.
+- `src/renderer/Watch.tsx` is live view of one camera or the grid. Each `CameraView` stays the same element as a tile or enlarged, in a fixed page order (CSS `order` places it), because moving or remounting a `<video>` interrupts its stream. The layout maths is shared with the phone in `src/live/packGrid.ts`; the layout is saved in the window's localStorage and removed at sign-out.
+- **Push to talk:** `useTalk.ts` opens the microphone only while the button is held; `src/main/aac.ts` encodes with the worker from `@mediabunny/aac-encoder` (pinned: it uses that package's internal messages) and `immi.ts` sends it. Cameras send no sound while their speaker plays, which would freeze the player, so `src/main/silence.ts` adds silent AAC to the stream meanwhile.
 - The app name is `productName` in `desktop/package.json` and nowhere else; `build.mjs` passes it to the window as `__APP_NAME__`.
 - **Microsoft Store:** `build.appx` in `package.json` holds the package identity. `identityName`, `publisher` and `publisherDisplayName` are placeholders until they are copied from Partner Center > Product identity. The Store rejects versions starting with 0. Tiles in `desktop/build/appx/` come from `assets/icon/generate.js`.
 - The Help menu (`src/renderer/Help.tsx`) contains the privacy text. Update it, and the public privacy policy, whenever the app sends or stores something new.
-- **Demo** (`src/main/demo.ts`): "Try the demo" on the sign-in page shows made-up cameras from `demo/` (drawn by `demo/generate.js`), so Store testers can use the app without an account. It replaces only the Blink calls and the relay; the player is the real one. It must stay labelled as a demo, never show the green "Live", and never contact Blink.
+- **Demo** (`src/main/demo.ts`): "Try the demo" on the sign-in page shows made-up cameras from `demo/` (drawn by `demo/generate.js`), so Store testers can use the app without an account. It replaces only the Blink calls and the relay; the player is the real one. It must stay labelled as a demo, never show the green "Live", and never contact Blink. New features must work there or be hidden (talk is hidden).
 - `test/fake-blink.mjs` is a pretend Blink for trying it without an account; its header says how.
 
 ## Rules specific to this app
 
+- **This repository is public.** Everything pushed is visible at once: no keys, personal details, real camera pictures or test notes, and commit with a noreply address. Commit straight to `main`; no pull requests. Never merge or push history from the old private repo, `blink-expo-app`.
 - **Honest live state:** `LiveView` must never present a stale image as live. Until the player is actually playing, the old thumbnail is dimmed and labelled "Previous camera photo — not live" with its timestamp (grid tiles use the short form "Not live · photo <time>"); the "Live" badge appears only on real playback. Preserve this when touching LiveView.
 - Timestamps are shown in Toronto time (`America/Toronto`, `en-CA` locale).
 - Don't name people or pets in the UI or app name; the app is "Roomglance" (chosen 2026-12-23; "Blink" is Amazon's trademark, so it stays out of the name).

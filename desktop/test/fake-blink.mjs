@@ -6,11 +6,12 @@
  *     started with NODE_EXTRA_CA_CERTS=test/fake-blink.pem
  *   - ffmpeg on PATH
  * Sign in with any email, password "right", code "123456".
+ * What you say to a camera lands in /tmp/fake-blink-talk.aac.
  * Camera 1 streams; 2 is refused by the relay; 3 freezes after 6 s; 4 drops
  * the connection after 6 s.
  */
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import https from 'node:https';
 import tls from 'node:tls';
 
@@ -18,6 +19,8 @@ const dir = new URL('.', import.meta.url);
 const cert = readFileSync(new URL('fake-blink.pem', dir));
 const key = readFileSync(new URL('fake-blink.key', dir));
 const RELAY_PORT = 8443;
+const motion = {};
+const photoAt = {};
 const NAMES = { 1: 'Living room', 2: 'Kitchen', 3: 'Hallway', 4: 'Front door' };
 const log = (...a) => console.log(...a);
 
@@ -76,11 +79,22 @@ https
           serial: `SERIAL${id}`,
           network_id: 5,
           status: id === '4' ? 'offline' : 'online',
-          enabled: true,
-          thumbnail: `/media/${id}.jpg?ts=${Math.floor(Date.now() / 1000) - 7200}&ext=`,
+          enabled: motion[id] ?? true,
+          thumbnail: `/media/${id}.jpg?ts=${photoAt[id] ?? Math.floor(Date.now() / 1000) - 7200}&ext=`,
         })),
       });
     if (url.pathname.startsWith('/media/')) return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(photo);
+    const owl = /\/owls\/(\d+)\/(thumbnail|config)$/.exec(url.pathname);
+    if (owl?.[2] === 'config') motion[owl[1]] = JSON.parse(body).enabled;
+    if (owl?.[2] === 'thumbnail') {
+      photoAt[owl[1]] = Math.floor(Date.now() / 1000);
+      return json(200, { id: 77 });
+    }
+    if (/\/command\/77$/.test(url.pathname)) return json(200, { complete: true });
+    if (url.pathname.endsWith('/media/changed'))
+      return json(200, {
+        media: [3, 1, 2].map((h) => ({ id: h, device_name: NAMES[h], created_at: new Date(Date.now() - h * 5e6).toISOString() })),
+      });
     const live = /\/owls\/(\d+)\/liveview$/.exec(url.pathname);
     if (live)
       return json(200, {
@@ -104,6 +118,14 @@ tls
     let got = Buffer.alloc(0);
     let ffmpeg = null;
     const counts = {};
+    // While its speaker is open, a camera sends no sound (pid 0x101).
+    let speaker = false;
+    const talk = [];
+    const withoutSound = (ts) => {
+      const packets = [];
+      for (let i = 0; i < ts.length; i += 188) if ((ts.readUInt16BE(i + 1) & 0x1fff) !== 0x101) packets.push(ts.subarray(i, i + 188));
+      return Buffer.concat(packets);
+    };
     socket.on('error', () => undefined);
     socket.on('close', () => {
       ffmpeg?.kill();
@@ -128,7 +150,12 @@ tls
           '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-pix_fmt', 'yuv420p', '-g', '30', '-b:v', '1M',
           '-c:a', 'aac', '-ac', '1', '-f', 'mpegts', '-flush_packets', '1', '-',
         ]);
-        ffmpeg.stdout.on('data', (d) => {
+        let rest = Buffer.alloc(0);
+        ffmpeg.stdout.on('data', (chunk) => {
+          let d = Buffer.concat([rest, chunk]);
+          rest = d.subarray(d.length - (d.length % 188));
+          d = d.subarray(0, d.length - (d.length % 188));
+          if (speaker) d = withoutSound(d);
           // Uneven packets, and other message types in between, like the real relay.
           for (let i = 0; i < d.length; i += 1316) socket.write(frame(0x00, d.subarray(i, i + 1316)));
           socket.write(frame(0x0a, Buffer.alloc(0)));
@@ -140,6 +167,20 @@ tls
       while (got.length >= 9 && got.length >= 9 + got.readUInt32BE(5)) {
         const type = `0x${got.readUInt8(0).toString(16)}`;
         counts[type] = (counts[type] ?? 0) + 1;
+        const sequence = got.readUInt32BE(1);
+        if (type === '0x17' && sequence === 3) {
+          speaker = true;
+          socket.write(frame(0x18, Buffer.alloc(0)));
+        }
+        if (type === '0x5') {
+          if (sequence !== talk.length) log('talk frame out of order', sequence);
+          talk.push(got.subarray(9, 9 + got.readUInt32BE(5)));
+        }
+        if (type === '0x17' && sequence === 4) {
+          speaker = false;
+          log('talk ended; frames', talk.length);
+          writeFileSync('/tmp/fake-blink-talk.aac', Buffer.concat(talk.splice(0)));
+        }
         got = got.subarray(9 + got.readUInt32BE(5));
       }
     });

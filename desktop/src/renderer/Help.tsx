@@ -38,8 +38,32 @@ const TEXT: Record<Page, ReactNode> = {
           last photo, dimmed and marked “not live”, with the time it was taken.
         </p>
       </Topic>
-      <Topic title="Sound">
-        <p>A camera opens with its sound off. Use “Turn sound on” below the picture.</p>
+      <Topic title="Watch all cameras">
+        <p>
+          “Watch all cameras live” shows them together. Click a picture to enlarge it; the others keep playing, and
+          Esc or “All cameras” brings them back. “Layout” changes the size and order of the pictures, and the app
+          remembers it.
+        </p>
+      </Topic>
+      <Topic title="Look closer">
+        <p>
+          On a large picture, zoom with the mouse wheel, by pinching on the touchpad, or with a double-click. Drag to
+          move around. F11 or “Fullscreen” fills the screen; the controls show when you move the mouse.
+        </p>
+      </Topic>
+      <Topic title="Sound and talk">
+        <p>A camera opens with its sound off. Turn it on with the speaker button. One camera is heard at a time.</p>
+        <p>
+          Hold “Hold to talk”, wait until it turns red, and speak: the camera plays your voice. Its own sound is off
+          while you talk.
+        </p>
+      </Topic>
+      <Topic title="Photos and motion">
+        <p>
+          “New photo” in the camera list takes a fresh photo. The switch beside it turns that camera’s motion
+          detection on or off, as in the official Blink app. “Recent motion” lists what was recorded in the last 30
+          days.
+        </p>
       </Topic>
       <Topic title="Stop">
         <p>
@@ -68,7 +92,13 @@ const TEXT: Record<Page, ReactNode> = {
         </p>
       </Topic>
       <Topic title="The photo in the list is old">
-        <p>It is the last photo the camera took, and its time is shown beside it. “Refresh” loads the newest one.</p>
+        <p>It is the last photo the camera took, and its time is shown beside it. “New photo” takes a fresh one.</p>
+      </Topic>
+      <Topic title="Talk doesn’t work">
+        <p>
+          In Windows, open Settings, Privacy &amp; security, Microphone, and allow desktop apps to use it. Then check that
+          the right microphone is chosen in Settings, System, Sound, and isn’t muted.
+        </p>
       </Topic>
       <Topic title="Everything worked before and now nothing does">
         <p>
@@ -87,18 +117,23 @@ const TEXT: Record<Page, ReactNode> = {
       <Topic title="What is sent">
         <p>
           Your email, password and verification code go to Blink when you sign in. After that the app sends Blink
-          the sign-in keys it was given, and asks for your cameras, photos and live video. Blink’s own privacy
-          notice covers what Blink does with this.
+          the sign-in keys it was given, and asks for your cameras, photos, motion history and live video. It takes a
+          photo or changes motion detection only when you ask. Blink’s own privacy notice covers what Blink does with
+          this.
+        </p>
+        <p>
+          The microphone is on only while you hold the talk button. Your voice goes to that camera through Blink and is
+          not recorded.
         </p>
       </Topic>
       <Topic title="What is kept on this PC">
         <p>
           The sign-in keys, your email, your Blink account number and region, and a device id, in one file encrypted
-          for your Windows account. Your password is never saved. Photos and live video are shown and not recorded.
+          for your Windows account, and how you arranged the camera grid. Your password is never saved. Photos and live video are shown and not recorded.
         </p>
       </Topic>
       <Topic title="How to delete it">
-        <p>Sign out. That deletes the file.</p>
+        <p>Sign out. That deletes all of it.</p>
       </Topic>
       <Topic title="The demo">
         <p>The demo sends and saves nothing.</p>

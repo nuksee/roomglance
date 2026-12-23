@@ -82,9 +82,9 @@ modules/blink-immi/         Kotlin IMMI relay client + loopback TS server
 ## Windows desktop app
 
 `desktop/` is an Electron version for a Windows laptop, using the same Blink
-client. It has sign-in, the camera list and live view of one camera (picture
-and sound). Push to talk, the all-cameras grid, new photos, the motion switch
-and clips are not there yet.
+client: live view of one camera or all of them in a grid you can arrange,
+fullscreen, zoom, sound, push to talk, new photos, the motion switch and a
+list of recent motion. "Try the demo" shows it without an account.
 
 ```bash
 cd desktop

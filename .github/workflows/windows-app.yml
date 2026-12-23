@@ -69,6 +69,28 @@ jobs:
           }
           throw 'The app window did not open'
 
+      - name: Run the Windows App Certification Kit on the Store package
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $identity = ([xml](Get-Content "$env:RUNNER_TEMP\store\AppxManifest.xml")).Package.Identity.Name
+          $package = Get-AppxPackage $identity
+          Get-Process | Where-Object Path -like "$env:RUNNER_TEMP*" | Stop-Process -Force
+          $kit = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'
+          & $kit reset
+          & $kit test -packagefullname $package.PackageFullName -reportoutputpath "$env:RUNNER_TEMP\certification.xml"
+          $report = [xml](Get-Content "$env:RUNNER_TEMP\certification.xml")
+          Write-Host "Overall: $($report.REPORT.OVERALL_RESULT)"
+          foreach ($test in $report.SelectNodes('//TEST')) {
+            Write-Host "$($test.RESULT.InnerText)  $($test.NAME)"
+            foreach ($m in $test.SelectNodes('.//MESSAGE')) { Write-Host "    $($m.TEXT)" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Certification-report
+          path: ${{ runner.temp }}/certification.xml
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-installer

@@ -24,8 +24,14 @@ export const api: Api = {
   signOut: () => call('signOut'),
   cameras: () => call('cameras'),
   photo: (id) => call('photo', id),
+  takePhoto: (id) => call('takePhoto', id),
+  setMotion: (id, enabled) => call('setMotion', id, enabled),
+  clips: () => call('clips'),
   startLive: (streamId, cameraId) => call('startLive', streamId, cameraId),
   stopLive: (streamId) => call('stopLive', streamId),
+  startTalk: (streamId) => call('startTalk', streamId),
+  talkAudio: (streamId, samples) => call('talkAudio', streamId, samples),
+  stopTalk: (streamId) => call('stopTalk', streamId),
 };
 
 export const messageOf = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.');

@@ -1,7 +1,7 @@
 {
   "name": "roomglance",
   "productName": "Roomglance",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Watch your Blink cameras live on a Windows PC",
   "author": "Kaveh",
   "private": true,
@@ -34,6 +34,10 @@
     "appx": {
       "artifactName": "${productName} Store ${version}.${ext}",
       "applicationId": "App",
+      "capabilities": [
+        "runFullTrust",
+        "microphone"
+      ],
       "identityName": "Placeholder.FromPartnerCenter",
       "publisher": "CN=Placeholder",
       "publisherDisplayName": "Kaveh",
@@ -46,6 +50,7 @@
     }
   },
   "devDependencies": {
+    "@mediabunny/aac-encoder": "1.66.8",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",

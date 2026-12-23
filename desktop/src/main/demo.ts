@@ -1,38 +1,72 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { CameraInfo } from '../ipc';
+import type { CameraInfo, ClipInfo } from '../ipc';
 
 /**
  * The demo: made-up cameras for trying the app without a Blink account (the
  * Microsoft Store's testers need this). It never contacts Blink. The window
  * labels it as a demo everywhere and never shows its video as live.
  */
-const CAMERAS: { id: number; name: string; file: string | null; photoAgeMin: number }[] = [
-  { id: 1, name: 'Living room', file: 'living-room', photoAgeMin: 12 },
-  { id: 2, name: 'Front garden', file: 'front-garden', photoAgeMin: 47 },
-  { id: 3, name: 'Garage', file: null, photoAgeMin: 0 },
-];
+type DemoCamera = { id: number; name: string; file: string | null; motion: boolean; photoAt: number };
+
+let cameras: DemoCamera[] = [];
+
+const MINUTE = 60_000;
+
+/** The demo starts the same way every time. */
+export function resetDemo() {
+  const now = Date.now();
+  cameras = [
+    { id: 1, name: 'Living room', file: 'living-room', motion: true, photoAt: now - 12 * MINUTE },
+    { id: 2, name: 'Front garden', file: 'front-garden', motion: true, photoAt: now - 47 * MINUTE },
+    { id: 3, name: 'Garage', file: null, motion: false, photoAt: 0 },
+  ];
+}
 
 const asset = (name: string) => readFile(join(__dirname, 'demo', name));
 
+function online(cameraId: number): DemoCamera & { file: string } {
+  const camera = cameras.find((c) => c.id === cameraId);
+  if (!camera?.file) throw new Error('This demo camera is offline.');
+  return camera as DemoCamera & { file: string };
+}
+
 export function demoCameras(): CameraInfo[] {
-  return CAMERAS.map(({ id, name, file, photoAgeMin }) => ({
+  return cameras.map(({ id, name, file, motion, photoAt }) => ({
     id,
     name,
     online: !!file,
-    thumbnailAt: file && new Date(Date.now() - photoAgeMin * 60_000).toISOString(),
+    motionEnabled: motion,
+    thumbnailAt: file && new Date(photoAt).toISOString(),
+  }));
+}
+
+/** The same drawing with a new time. */
+export async function takeDemoPhoto(cameraId: number): Promise<void> {
+  const camera = online(cameraId);
+  await new Promise((r) => setTimeout(r, 1200));
+  camera.photoAt = Date.now();
+}
+
+export function setDemoMotion(cameraId: number, enabled: boolean) {
+  online(cameraId).motion = enabled;
+}
+
+export function demoClips(): ClipInfo[] {
+  return [47, 190, 610, 1500, 2900].map((minutes, i) => ({
+    id: i + 1,
+    cameraName: i % 2 ? 'Living room' : 'Front garden',
+    createdAt: new Date(Date.now() - minutes * MINUTE).toISOString(),
   }));
 }
 
 export async function demoPhoto(cameraId: number): Promise<string | null> {
-  const file = CAMERAS.find((c) => c.id === cameraId)?.file;
+  const file = cameras.find((c) => c.id === cameraId)?.file;
   return file ? `data:image/jpeg;base64,${(await asset(`${file}.jpg`)).toString('base64')}` : null;
 }
 
 export async function demoVideo(cameraId: number): Promise<Buffer> {
-  const file = CAMERAS.find((c) => c.id === cameraId)?.file;
-  if (!file) throw new Error('This demo camera is offline.');
-  return asset(`${file}.ts`);
+  return asset(`${online(cameraId).file}.ts`);
 }
 
 const PACKET = 188;

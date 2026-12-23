@@ -17,11 +17,13 @@ const FIRST_PICTURE_MS = 30_000;
 mpegts.LoggingControl.enableAll = false;
 
 /** One camera's live stream, played in the returned <video>. */
-export function useLive(cameraId: number, demo: boolean) {
+export function useLive(cameraId: number, demo: boolean, startDelayMs: number) {
+  const delayRef = useRef(startDelayMs);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<Phase>('connecting');
   const [message, setMessage] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [streamId, setStreamId] = useState<string | null>(null);
 
   useEffect(() => {
     const video = videoRef.current!;
@@ -31,11 +33,13 @@ export function useLive(cameraId: number, demo: boolean) {
     let everLive = false;
     let lastTime = 0;
     let lastMoved = Date.now();
+    setStreamId(streamId);
     setPhase('connecting');
     setMessage(demo ? 'Starting the demo video…' : 'Connecting to the camera…');
 
     const close = () => {
       over = true;
+      clearTimeout(timer);
       clearInterval(watch);
       offEnded();
       player?.destroy();
@@ -73,7 +77,10 @@ export function useLive(cameraId: number, demo: boolean) {
       else end(everLive ? 'Live view ended.' : 'The live connection was closed.');
     });
 
-    void (async () => {
+    // Only the first start is staggered, not "Watch again".
+    const delay = delayRef.current;
+    delayRef.current = 0;
+    const timer = setTimeout(async () => {
       try {
         await api.startLive(streamId, cameraId);
         if (over) return;
@@ -96,12 +103,12 @@ export function useLive(cameraId: number, demo: boolean) {
         // close() interrupts play(); that is not an error.
         end(messageOf(e));
       }
-    })();
+    }, delay);
 
     return () => {
       if (!over) close();
     };
   }, [cameraId, demo, attempt]);
 
-  return { videoRef, phase, message, retry: () => setAttempt((a) => a + 1) };
+  return { videoRef, streamId, phase, message, retry: () => setAttempt((a) => a + 1) };
 }

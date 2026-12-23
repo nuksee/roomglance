@@ -7,7 +7,7 @@ index 6e60960..769a24c 100644
  class VideoView(context: Context, appContext: AppContext) : ExpoView(context, appContext), VideoPlayerListener {
    val id: String = UUID.randomUUID().toString()
 -  val playerView: PlayerView = PlayerView(context.applicationContext)
-+  // Patched (blink-expo-app): TextureView surface so React Native transforms
++  // Patched (roomglance): TextureView surface so React Native transforms
 +  // (pinch-zoom scale/translate) and overflow clipping apply to the video.
 +  val playerView: PlayerView = android.view.LayoutInflater.from(context.applicationContext)
 +    .inflate(R.layout.expo_video_texture_player_view, null) as PlayerView
@@ -37,7 +37,7 @@ index ec7accf..e31a32e 100644
    fun changePlayerView(playerView: PlayerView) {
      player.clearVideoSurface()
 -    player.setVideoSurfaceView(playerView.videoSurfaceView as SurfaceView?)
-+    // Patched (blink-expo-app): the inline PlayerView uses a TextureView.
++    // Patched (roomglance): the inline PlayerView uses a TextureView.
 +    when (val surface = playerView.videoSurfaceView) {
 +      is SurfaceView -> player.setVideoSurfaceView(surface)
 +      is android.view.TextureView -> player.setVideoTextureView(surface)

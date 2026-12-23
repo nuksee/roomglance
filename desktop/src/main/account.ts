@@ -1,7 +1,7 @@
 import * as blink from '../../../src/api/blink';
 import type { Camera, Session } from '../../../src/api/blink';
-import type { CameraInfo } from '../ipc';
-import { demoCameras, demoPhoto } from './demo';
+import type { CameraInfo, ClipInfo } from '../ipc';
+import { demoCameras, demoClips, demoPhoto, resetDemo, setDemoMotion, takeDemoPhoto } from './demo';
 import { clearCookies } from './http';
 
 /**
@@ -16,6 +16,7 @@ export const inDemo = () => demo;
 
 /** Made-up cameras until sign-out or a restart; nothing is saved or sent. */
 export async function startDemo(): Promise<void> {
+  resetDemo();
   demo = true;
 }
 
@@ -63,7 +64,13 @@ export async function listCameras(): Promise<CameraInfo[]> {
   const result = await blink.fetchCameras(current());
   keep(result.session);
   cameras = result.cameras;
-  return cameras.map(({ id, name, online, thumbnailAt }) => ({ id, name, online, thumbnailAt }));
+  return cameras.map(({ id, name, online, motionEnabled, thumbnailAt }) => ({
+    id,
+    name,
+    online,
+    motionEnabled,
+    thumbnailAt,
+  }));
 }
 
 export async function photo(cameraId: number): Promise<string | null> {
@@ -72,9 +79,33 @@ export async function photo(cameraId: number): Promise<string | null> {
   return url ? blink.fetchImageDataUri(current(), url) : null;
 }
 
-export async function openLive(cameraId: number) {
+function cameraById(cameraId: number): Camera {
   const camera = cameras.find((c) => c.id === cameraId);
   if (!camera) throw new blink.BlinkError('That camera is no longer in the list.');
+  return camera;
+}
+
+export async function takePhoto(cameraId: number): Promise<void> {
+  if (demo) return takeDemoPhoto(cameraId);
+  keep(await blink.requestSnapshot(current(), cameraById(cameraId)));
+}
+
+export async function setMotion(cameraId: number, enabled: boolean): Promise<void> {
+  if (demo) return setDemoMotion(cameraId, enabled);
+  keep(await blink.setMotionEnabled(current(), cameraById(cameraId), enabled));
+}
+
+export async function listClips(): Promise<ClipInfo[]> {
+  if (demo) return demoClips();
+  const result = await blink.fetchClips(current());
+  keep(result.session);
+  return result.clips
+    .map(({ id, cameraName, createdAt }) => ({ id, cameraName, createdAt }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function openLive(cameraId: number) {
+  const camera = cameraById(cameraId);
   const result = await blink.startLiveview(current(), camera);
   keep(result.session);
   return { live: result.live, serial: camera.serial };

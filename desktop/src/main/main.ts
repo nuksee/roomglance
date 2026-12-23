@@ -5,7 +5,7 @@ import { color } from '../../../src/ui/theme';
 import type { Api, LiveEnded, Method, Reply } from '../ipc';
 import * as account from './account';
 import { blinkFetch } from './http';
-import { startLive, stopAllLive, stopLive, takeBody } from './live';
+import { startLive, startTalk, stopAllLive, stopLive, stopTalk, takeBody, talkAudio } from './live';
 
 // src/api/blink.ts calls the global fetch.
 globalThis.fetch = blinkFetch as typeof fetch;
@@ -14,6 +14,7 @@ const ORIGIN = 'blink://app';
 const FILES: Record<string, string> = {
   '/index.html': 'text/html; charset=utf-8',
   '/app.js': 'text/javascript; charset=utf-8',
+  '/mic-worklet.js': 'text/javascript; charset=utf-8',
   '/style.css': 'text/css; charset=utf-8',
 };
 const CSP =
@@ -54,12 +55,18 @@ const api: Api = {
   },
   cameras: account.listCameras,
   photo: account.photo,
+  takePhoto: account.takePhoto,
+  setMotion: account.setMotion,
+  clips: account.listClips,
   startLive: (streamId, cameraId) =>
     startLive(streamId, cameraId, (error) => {
       const event: LiveEnded = { streamId, error };
       if (window && !window.isDestroyed()) window.webContents.send('liveEnded', event);
     }),
   stopLive,
+  startTalk,
+  talkAudio,
+  stopTalk,
 };
 
 function registerApi() {
@@ -128,7 +135,11 @@ if (!app.requestSingleInstanceLock()) {
     // Or Chromium downloads a dictionary from Google; the window's own
     // `spellcheck: false` doesn't stop that.
     session.defaultSession.setSpellCheckerLanguages([]);
-    session.defaultSession.setPermissionRequestHandler((_wc, _permission, allow) => allow(false));
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, allow, details) => {
+      // The microphone, for push to talk. Never the webcam.
+      const micOnly = 'mediaTypes' in details && details.mediaTypes?.join() === 'audio';
+      allow(permission === 'fullscreen' || (permission === 'media' && micOnly));
+    });
     protocol.handle('blink', serve);
     registerApi();
     createWindow();
