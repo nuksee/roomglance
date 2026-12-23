@@ -32,6 +32,8 @@ const PADDING = 12;
 const GAP = 8;
 /** Caption under each tile: name and controls, so nothing covers the picture. */
 const CAPTION = 40;
+/** Width of the Layout panel when it sits beside the grid (phone sideways). */
+const SIDE_PANEL = 304;
 /** Gap between starting each camera's liveview, to avoid a burst of requests. */
 const STAGGER_MS = 600;
 /** Finger-distance ratio that steps all tiles one size up or down. */
@@ -43,6 +45,8 @@ const PINCH_STEP = 1.3;
  * clear. The Layout button opens a panel to size all tiles (pinching the grid
  * does the same) and Auto-arrange them; while it is open, tapping a tile
  * selects it to size or move on its own. All of it is remembered.
+ * The panel sits above the grid, or beside it when the phone is sideways,
+ * where height is scarce.
  * Otherwise tapping a tile opens it fullscreen; other streams keep running.
  */
 export default function MultiLiveView({ cameras, thumbs, getSession, onSession, onClose }: Props) {
@@ -58,7 +62,8 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
     setTalkNote((n) => (text ? { id, text } : n?.id === id ? null : n));
   }, []);
   const [root, setRoot] = useState({ w: 0, h: 0 });
-  const [chromeH, setChromeH] = useState(0);
+  const [topBarH, setTopBarH] = useState(0);
+  const [panelH, setPanelH] = useState(0);
   const defaultSize: TileSize = cameras.length <= 1 ? 'l' : 'm';
   const [layout, setLayoutState] = useState<GridLayout>({
     all: defaultSize,
@@ -70,6 +75,7 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
   const scrollRef = useRef<ScrollView>(null);
   const expanded = expandedId !== null;
   const landscape = root.w > root.h;
+  const sidePanel = arranging && landscape;
   useImmersive(expanded, 'unlocked');
 
   // This screen follows the phone's rotation; the rest of the app is portrait.
@@ -166,9 +172,16 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
   const ids = cameras.map((c) => c.id);
   const placed = packGrid(layout, ids, {
     landscape,
-    width: root.w - insets.left - insets.right - PADDING * 2,
+    width:
+      root.w - insets.left - insets.right - PADDING * 2 - (sidePanel ? SIDE_PANEL + PADDING : 0),
     gap: GAP,
-    maxHeight: root.h - chromeH - insets.bottom - PADDING * 2 - CAPTION,
+    maxHeight:
+      root.h -
+      topBarH -
+      (arranging && !landscape ? panelH : 0) -
+      insets.bottom -
+      PADDING * 2 -
+      CAPTION,
   });
   const byId = new Map(cameras.map((c) => [c.id, c]));
   const editing = editId !== null ? byId.get(editId) : undefined;
@@ -198,7 +211,7 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
     >
       <View
         style={[{ paddingTop: insets.top }, expanded && styles.hidden]}
-        onLayout={(e) => setChromeH(e.nativeEvent.layout.height)}
+        onLayout={(e) => setTopBarH(e.nativeEvent.layout.height)}
       >
         <TopBar title="All cameras" onBack={onClose}>
           {arranging ? (
@@ -207,16 +220,19 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
             <Button title="Layout" icon="dashboard-customize" onPress={() => setArranging(true)} />
           )}
         </TopBar>
+      </View>
 
+      <View style={[styles.flex, landscape && styles.bodyLandscape]}>
         {arranging ? (
-          <View style={[styles.panel, landscape && styles.panelLandscape]}>
-            <View style={[styles.panelRow, landscape && styles.flex]}>
-              <SizePicker
-                label={editing ? `Size of ${editing.name}` : 'Size of all cameras'}
-                value={editSize ?? layout.all}
-                onChange={(size) => (editing ? setOne(editing.id, size) : setAll(size))}
-              />
-            </View>
+          <View
+            style={[styles.panel, landscape && styles.panelSide, expanded && styles.hidden]}
+            onLayout={(e) => setPanelH(e.nativeEvent.layout.height)}
+          >
+            <SizePicker
+              label={editing ? `Size of ${editing.name}` : 'Size of all cameras'}
+              value={editSize ?? layout.all}
+              onChange={(size) => (editing ? setOne(editing.id, size) : setAll(size))}
+            />
             {editing ? (
               <View style={styles.panelRow}>
                 <Text style={styles.panelText} numberOfLines={1}>
@@ -253,60 +269,60 @@ export default function MultiLiveView({ cameras, thumbs, getSession, onSession, 
             )}
           </View>
         ) : null}
-      </View>
 
-      <View style={styles.flex} {...(expanded ? {} : pinchResponder.panHandlers)}>
-        <ScrollView
-          ref={scrollRef}
-          scrollEnabled={!expanded}
-          contentContainerStyle={[
-            styles.grid,
-            { paddingBottom: PADDING + insets.bottom },
-            expanded && styles.gridFull,
-          ]}
-        >
-          {root.w > 0 &&
-            placed.map((p) => {
-              const camera = byId.get(p.id)!;
-              const isExpanded = expandedId === camera.id;
-              return (
-                <LiveTile
-                  key={camera.id}
-                  camera={camera}
-                  thumbnailDataUri={thumbs[camera.id] ?? null}
-                  getSession={getSession}
-                  onSession={onSession}
-                  startDelayMs={ids.indexOf(camera.id) * STAGGER_MS}
-                  expanded={isExpanded}
-                  hidden={expanded && !isExpanded}
-                  width={isExpanded ? root.w : p.width}
-                  height={isExpanded ? root.h : p.height + CAPTION}
-                  arranging={arranging}
-                  selected={arranging && editId === camera.id}
-                  soundOn={audioId === camera.id}
-                  onTalkNote={onTalkNote}
-                  onToggleSound={() => setAudioId((id) => (id === camera.id ? null : camera.id))}
-                  onPress={() =>
-                    arranging
-                      ? setEditId((id) => (id === camera.id ? null : camera.id))
-                      : setExpandedId(camera.id)
-                  }
-                  onExit={() => setExpandedId(null)}
-                />
-              );
-            })}
-          {!expanded ? (
-            <View style={styles.footer}>
-              <Text style={styles.hint}>
-                {!arranging
-                  ? 'Tap a camera for fullscreen'
-                  : editing
-                    ? 'Tap it again to go back to all cameras'
-                    : 'Tap a camera to size or move just that one'}
-              </Text>
-            </View>
-          ) : null}
-        </ScrollView>
+        <View style={styles.flex} {...(expanded ? {} : pinchResponder.panHandlers)}>
+          <ScrollView
+            ref={scrollRef}
+            scrollEnabled={!expanded}
+            contentContainerStyle={[
+              styles.grid,
+              { paddingBottom: PADDING + insets.bottom },
+              expanded && styles.gridFull,
+            ]}
+          >
+            {root.w > 0 &&
+              placed.map((p) => {
+                const camera = byId.get(p.id)!;
+                const isExpanded = expandedId === camera.id;
+                return (
+                  <LiveTile
+                    key={camera.id}
+                    camera={camera}
+                    thumbnailDataUri={thumbs[camera.id] ?? null}
+                    getSession={getSession}
+                    onSession={onSession}
+                    startDelayMs={ids.indexOf(camera.id) * STAGGER_MS}
+                    expanded={isExpanded}
+                    hidden={expanded && !isExpanded}
+                    width={isExpanded ? root.w : p.width}
+                    height={isExpanded ? root.h : p.height + CAPTION}
+                    arranging={arranging}
+                    selected={arranging && editId === camera.id}
+                    soundOn={audioId === camera.id}
+                    onTalkNote={onTalkNote}
+                    onToggleSound={() => setAudioId((id) => (id === camera.id ? null : camera.id))}
+                    onPress={() =>
+                      arranging
+                        ? setEditId((id) => (id === camera.id ? null : camera.id))
+                        : setExpandedId(camera.id)
+                    }
+                    onExit={() => setExpandedId(null)}
+                  />
+                );
+              })}
+            {!expanded ? (
+              <View style={styles.footer}>
+                <Text style={styles.hint}>
+                  {!arranging
+                    ? 'Tap a camera for fullscreen'
+                    : editing
+                      ? 'Tap it again to go back to all cameras'
+                      : 'Tap a camera to size or move just that one'}
+                </Text>
+              </View>
+            ) : null}
+          </ScrollView>
+        </View>
       </View>
       {talkNote && !expanded ? (
         <Text
@@ -427,7 +443,7 @@ function SizePicker({
 }) {
   return (
     <View style={styles.picker}>
-      <Text style={styles.panelText} numberOfLines={1}>
+      <Text style={styles.pickerLabel} numberOfLines={1}>
         {label}
       </Text>
       <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel={label}>
@@ -442,7 +458,9 @@ function SizePicker({
               style={[styles.segmentItem, on && styles.segmentItemOn]}
             >
               <GridIcon size={size} tint={on ? color.onAccent : color.text} />
-              <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{SIZE_LABEL[size]}</Text>
+              <Text style={[styles.segmentText, on && styles.segmentTextOn]} numberOfLines={1}>
+                {SIZE_LABEL[size]}
+              </Text>
             </Pressable>
           );
         })}
@@ -481,10 +499,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: color.surface,
   },
-  panelLandscape: { flexDirection: 'row', alignItems: 'flex-end', gap: 24 },
+  /** Reversed, so the panel is on the right, under the button that opens it. */
+  bodyLandscape: { flexDirection: 'row-reverse' },
+  panelSide: { width: SIDE_PANEL, alignSelf: 'flex-start', marginLeft: 0 },
   panelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH },
   panelText: { flexShrink: 1, flexGrow: 1, color: color.text, fontSize: 14 },
-  picker: { flex: 1, gap: 8 },
+  picker: { gap: 8 },
+  pickerLabel: { color: color.text, fontSize: 14 },
   segment: { flexDirection: 'row', backgroundColor: color.raised, borderRadius: 24, padding: 4 },
   segmentItem: {
     flex: 1,
@@ -496,7 +517,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   segmentItemOn: { backgroundColor: color.accent },
-  segmentText: { color: color.text, fontSize: 14 },
+  segmentText: { flexShrink: 1, color: color.text, fontSize: 14 },
   segmentTextOn: { color: color.onAccent, fontWeight: '700' },
   gridIcon: { width: 18, gap: 2 },
   gridIconRow: { flexDirection: 'row', gap: 1.5, height: 6 },
