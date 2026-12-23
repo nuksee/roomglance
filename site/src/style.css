@@ -134,6 +134,7 @@ dd{margin-top:8px;color:var(--soft)}
 
 footer.band{background:var(--deep);color:#a9bdd1;padding-block:44px;font-size:15px;display:grid;gap:10px}
 footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
+footer .maker{display:inline;margin:0}
 
 @media(max-width:860px){
   .honest,.path,.know dl{grid-template-columns:minmax(0,1fr)}
