@@ -39,23 +39,31 @@ a.store:hover{background:#d5e9ff}
 .live::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--live);margin-right:.5em;vertical-align:.08em}
 b.live{color:var(--live)}
 
-.devices{position:relative;width:min(100%,940px);margin:clamp(40px,5vw,72px) auto 0;padding-bottom:4%}
-.laptop{width:92%}
-.lid{padding:1.3%;border-radius:20px 20px 0 0;background:#0b0e12;box-shadow:inset 0 0 0 1px #54657780,0 -1px 0 #ffffff26,0 50px 90px -30px #000000a6}
-.screen{border-radius:9px;overflow:hidden;background:#101113;padding:0 1.4% 1.4%}
-.bar{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:620;line-height:1.3;color:#f4f4f2;padding:13px 4px 11px;max-width:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid figure{background:#1b1d20;border-radius:9px;overflow:hidden}
-.grid figcaption{font-size:14px;line-height:1.3;padding:8px 11px;color:#f4f4f2;font-weight:550;white-space:nowrap}
-.base{position:relative;height:15px;margin:0 -5.5%;border-radius:2px 2px 16px 16px;background:linear-gradient(#dde4eb 0,#aab6c2 35%,#6d7b89 100%);box-shadow:0 26px 40px -12px #0000008c}
+/* The devices have real proportions: a 16:10 laptop screen and a 9:19.5 phone.
+   Everything on their screens scales with them (cqw), like a real screenshot. */
+.devices{position:relative;width:min(100%,960px);margin:clamp(40px,5vw,72px) auto 0;padding-bottom:4%}
+.laptop{width:90%;margin-left:3%}
+.lid{padding:1.2%;border-radius:18px 18px 0 0;background:#0b0e12;box-shadow:inset 0 0 0 1px #54657780,0 -1px 0 #ffffff26,0 50px 90px -30px #000000a6}
+.screen{container-type:size;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#101113}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:620;line-height:1.2;color:#f4f4f2;white-space:nowrap;max-width:none}
+.screen .bar,.grid{--bar:5.6cqw;--cap:max(3.9cqw,14px);--gap:1cqw;width:calc((100cqh - var(--bar) - 2*var(--cap) - 2.4*var(--gap))*16/9 + var(--gap));margin-inline:auto}
+.screen .bar{height:var(--bar);font-size:max(1.8cqw,9px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.grid figure{background:#1b1d20;border-radius:1cqw;overflow:hidden}
+.grid figcaption{height:var(--cap);display:flex;align-items:center;font-size:max(1.65cqw,8.5px);line-height:1;padding:0 1.3cqw;color:#f4f4f2;font-weight:550;white-space:nowrap}
+.base{position:relative;height:14px;margin:0 -5%;border-radius:2px 2px 14px 14px;background:linear-gradient(#dde4eb 0,#aab6c2 35%,#6d7b89 100%);box-shadow:0 26px 40px -12px #0000008c}
 .base::before{content:"";position:absolute;left:43%;right:43%;top:0;height:6px;border-radius:0 0 7px 7px;background:#8896a4}
-.phone{position:absolute;right:0;bottom:0;width:25.5%;padding:5px;border-radius:34px;background:linear-gradient(145deg,#7c8b9a,#2a333d 30%,#1b222a 70%,#5e6c7a);box-shadow:0 40px 70px -18px #000000d9,0 8px 22px #00000059}
-.glass{border-radius:29px;background:#101113;padding:26px 0 30px;position:relative;overflow:hidden}
-.glass::before{content:"";position:absolute;top:9px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#000;box-shadow:0 0 0 1px #23272c}
-.phone .bar{padding:10px 15px 12px;white-space:nowrap}
-.controls{display:flex;justify-content:center;align-items:center;gap:9%;padding:36px 8px 6px;color:#f4f4f2}
-.controls svg{width:21%;padding:5.5%;border-radius:50%;background:#2a2d32;flex:none}
-.controls .talk{width:32%;padding:8%}
+.phone{position:absolute;right:0;bottom:0;width:21%;aspect-ratio:9/19.5;padding:.45%;border-radius:15.5% / 7.15%;background:linear-gradient(145deg,#7c8b9a,#2a333d 30%,#1b222a 70%,#5e6c7a);box-shadow:0 40px 70px -18px #000000d9,0 8px 22px #00000059}
+.glass{container-type:size;height:100%;border-radius:14% / 6.4%;background:#101113;position:relative;overflow:hidden}
+.glass::before{content:"";position:absolute;top:3.6cqw;left:50%;width:5cqw;height:5cqw;margin-left:-2.5cqw;border-radius:50%;background:#000;box-shadow:0 0 0 1px #23272c}
+.phone .bar{padding:15cqw 6cqw 5cqw;font-size:7.2cqw}
+.controls{display:flex;justify-content:center;align-items:center;gap:8cqw;padding:21cqw 0 24cqw;color:#f4f4f2}
+.controls svg{width:17cqw;padding:4.4cqw;border-radius:50%;background:#2a2d32;flex:none}
+.controls .talk{width:26cqw;padding:6.8cqw}
+.switch{font-size:6.2cqw;line-height:1.2;font-weight:620;padding:0 6cqw;color:#f4f4f2}
+.others{display:grid;grid-template-columns:1fr 1fr;gap:3.5cqw;padding:4cqw 6cqw 0}
+.others .view{border-radius:3cqw}
+.others figcaption{font-size:5.4cqw;line-height:1.2;font-weight:550;color:#f4f4f2;margin-top:2cqw}
 
 .honest{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:center}
 .honest p{margin-top:18px;color:var(--soft)}
@@ -105,9 +113,6 @@ footer.band{background:var(--deep);color:#a9bdd1;padding-block:44px;font-size:15
 footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
 
 @media(max-width:860px){
-  .phone{width:30%;border-radius:28px;padding:4px}
-  .glass{border-radius:24px}
-  .phone .bar{font-size:14px;padding:10px 12px}
   .honest,.path,.know dl{grid-template-columns:minmax(0,1fr)}
   .features ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .path li{padding:0 0 34px 32px}
@@ -117,16 +122,12 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
 }
 @media(max-width:600px){
   .features ul,.gallery{grid-template-columns:minmax(0,1fr);gap:28px}
-  .devices{padding-bottom:42%}
-  .laptop{width:100%}
-  .lid{border-radius:13px 13px 0 0}
-  .base{height:10px;margin:0 -3%}
-  .bar{font-size:14px;padding:9px 4px 8px}
-  .grid{gap:6px}.grid figcaption{font-size:13px;padding:5px 8px}
-  .phone{width:46%;right:4%;border-radius:28px;padding:4px}
-  .glass{border-radius:24px;padding:20px 0 18px}
-  .phone .bar{font-size:13px;padding:8px 11px 9px}
-  .controls{padding-top:20px}
+  .devices{padding-bottom:30%}
+  .laptop{width:94%}
+  .lid{border-radius:11px 11px 0 0}
+  .screen{border-radius:5px}
+  .base{height:9px;margin:0 -3%}
+  .phone{width:35%;padding:.8%}
   .states{gap:10px}.states figcaption{font-size:13px;padding:10px;letter-spacing:-.01em}
 }
 
