@@ -71,6 +71,14 @@ b.live{color:var(--live)}
 .features svg{width:30px;height:30px;color:var(--link);display:block;margin-bottom:16px}
 .features p{margin-top:6px;color:var(--soft)}
 
+.shots{padding-top:0}
+.shots>p{margin-top:16px;color:var(--soft)}
+.gallery{margin-top:clamp(32px,4vw,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,40px) clamp(16px,2.4vw,28px)}
+.gallery figure:first-child{grid-column:1/-1}
+.gallery a{display:block;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 24px 48px -26px #0c1a2999}
+.gallery img{display:block;width:100%;height:auto}
+.gallery figcaption{margin-top:14px;font-size:16px;font-weight:600;line-height:1.35}
+
 .private{background:var(--deep);color:#fff}
 .path{list-style:none;padding:0;margin:clamp(40px,5vw,64px) 0 clamp(36px,4vw,52px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .path li{position:relative;padding:30px 28px 0 0;display:grid;gap:4px;align-content:start}
@@ -108,7 +116,7 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
   .path li:not(:last-child)::after{left:5px;right:auto;top:26px;bottom:1px;width:1px;height:auto}
 }
 @media(max-width:600px){
-  .features ul{grid-template-columns:minmax(0,1fr);gap:28px}
+  .features ul,.gallery{grid-template-columns:minmax(0,1fr);gap:28px}
   .devices{padding-bottom:42%}
   .laptop{width:100%}
   .lid{border-radius:13px 13px 0 0}
@@ -138,7 +146,7 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
   .path li:nth-child(3)::before{animation-delay:1s}
   /* Sections rise as they scroll into view; browsers without this just show them. */
   @supports(animation-timeline:view()){
-    .honest>*,.features h2,.features li,.private h2,.path li,.private p,.know h2,.know dl div{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+    .honest>*,.features h2,.features li,.shots h2,.shots>p,.gallery figure,.private h2,.path li,.private p,.know h2,.know dl div{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
   }
 }
 @keyframes rise{from{opacity:0;translate:0 20px}}

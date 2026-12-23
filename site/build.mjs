@@ -58,6 +58,6 @@ for (const [file, { title, description }] of Object.entries(PAGES)) {
 }
 for (const file of ['style.css', 'hanken-grotesk.woff2', 'hanken-grotesk-LICENSE.txt'])
   copyFileSync(at(`src/${file}`), at(`dist/${file}`));
-cpSync(at('src/photos'), at('dist/photos'), { recursive: true });
+for (const dir of ['photos', 'screenshots']) cpSync(at(`src/${dir}`), at(`dist/${dir}`), { recursive: true });
 copyFileSync(at('../assets/icon/icon.png'), at('dist/icon.png'));
 console.log(`Built site/dist for "${config.name}"`);
