@@ -1,0 +1,19 @@
+node_modules/
+.expo/
+/android/
+/ios/
+*.log
+.DS_Store
+
+# generated native module build output
+modules/*/android/build/
+modules/*/android/.cxx/
+
+# desktop app
+/desktop/dist/
+/desktop/release/
+/desktop/test/fake-blink.pem
+/desktop/test/fake-blink.key
+
+# web page
+/site/dist/

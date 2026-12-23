@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon/android-foreground.png",
+        "backgroundImage": "./assets/icon/android-background.png",
+        "monochromeImage": "./assets/icon/android-monochrome.png"
+      },
+      "package": "ai.trixo.roomglance",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "RECORD_AUDIO"
+      ],
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "icon": "./assets/icon/android-icon.png",
+    "name": "Roomglance",
+    "orientation": "portrait",
+    "platforms": [
+      "android"
+    ],
+    "plugins": [
+      "expo-secure-store",
+      "expo-video",
+      "expo-asset",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/material.ttf"
+          ]
+        }
+      ],
+      "./plugins/withReleaseSigning"
+    ],
+    "scheme": "roomglance",
+    "slug": "roomglance",
+    "version": "0.5.3"
+  }
+}

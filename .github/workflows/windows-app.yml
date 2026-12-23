@@ -1,0 +1,81 @@
+name: Windows app
+
+# Builds the installer and the Microsoft Store package when the desktop version changes, or by hand. Download
+# it from the run's page, under Artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - desktop/package.json
+      - .github/workflows/windows-app.yml
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run dist
+      - run: npm run dist:store
+
+      - name: Install it and check that the window opens
+        shell: pwsh
+        run: |
+          $name = (Get-Content package.json -Raw | ConvertFrom-Json).productName
+          Start-Process (Get-Item 'release/* Setup *.exe').FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "$name.exe" | Select-Object -First 1
+          if (-not $exe) { throw 'The app was not installed' }
+          Start-Process $exe.FullName
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $open = Get-Process $name -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq $name
+            if ($open) { Write-Host "Window open after $i s"; Stop-Process -Name $name -Force; exit 0 }
+          }
+          throw 'The app window did not open'
+
+      # The Store signs the package, so here its unpacked files are registered
+      # in developer mode instead of installing it.
+      - name: Register the Store package and check that the window opens
+        shell: pwsh
+        run: |
+          $name = (Get-Content package.json -Raw | ConvertFrom-Json).productName
+          $kit = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe' | Select-Object -Last 1
+          & $kit.FullName unpack /o /p (Get-Item 'release/* Store *.appx').FullName /d "$env:RUNNER_TEMP\store"
+          if ($LASTEXITCODE) { throw 'The package could not be unpacked' }
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
+          Add-AppxPackage -Register "$env:RUNNER_TEMP\store\AppxManifest.xml"
+          $identity = ([xml](Get-Content "$env:RUNNER_TEMP\store\AppxManifest.xml")).Package.Identity.Name
+          $package = Get-AppxPackage $identity
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $open = Get-Process $name -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq $name
+            if ($open) {
+              if ($open.Path -notlike "$env:RUNNER_TEMP*") { throw "Wrong copy is running: $($open.Path)" }
+              Write-Host "Window open after $i s"; exit 0
+            }
+          }
+          throw 'The app window did not open'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-installer
+          path: desktop/release/* Setup *.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Microsoft-Store-package
+          path: desktop/release/* Store *.appx
+          if-no-files-found: error

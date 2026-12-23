@@ -1,0 +1,18 @@
+// SDK 52 module template (expo-module-gradle-plugin only exists from SDK 53).
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.blinkimmi'
+version = '0.1.0'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useDefaultAndroidSdkVersions()
+
+android {
+  namespace 'expo.modules.blinkimmi'
+  defaultConfig {
+    minSdkVersion 24
+  }
+}

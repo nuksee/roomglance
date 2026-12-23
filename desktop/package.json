@@ -1,0 +1,60 @@
+{
+  "name": "roomglance",
+  "productName": "Roomglance",
+  "version": "0.3.1",
+  "description": "Watch your Blink cameras live on a Windows PC",
+  "author": "Kaveh",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:store": "npm run build && electron-builder --win appx --x64 --publish never"
+  },
+  "build": {
+    "appId": "ai.trixo.roomglance",
+    "publish": null,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "../assets/icon/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "appx": {
+      "artifactName": "${productName} Store ${version}.${ext}",
+      "applicationId": "App",
+      "identityName": "Placeholder.FromPartnerCenter",
+      "publisher": "CN=Placeholder",
+      "publisherDisplayName": "Kaveh",
+      "backgroundColor": "transparent",
+      "languages": [
+        "en-US"
+      ],
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "mpegts.js": "^1.8.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3"
+  }
+}

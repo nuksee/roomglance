@@ -1,0 +1,143 @@
+import { connect, type TLSSocket } from 'node:tls';
+import { isIP } from 'node:net';
+
+/**
+ * Blink IMMI live-view relay client: the desktop twin of
+ * modules/blink-immi (Kotlin). Protocol notes are there and in blinkpy's
+ * API.md. Keep the two in step when changing the header or framing.
+ */
+export type ImmiOptions = {
+  host: string;
+  port: number;
+  serial: string;
+  clientId: number;
+  liveviewToken: string;
+  connId: string;
+  verifyTls: boolean;
+};
+
+type Handlers = {
+  /** One MPEG-TS payload. */
+  onVideo: (ts: Buffer) => void;
+  /** Called once when the relay goes away by itself, never after stop(). */
+  onEnd: (error: string | null) => void;
+};
+
+const HEADER = 9;
+const MAX_PAYLOAD = 4_000_000;
+const CONNECT_TIMEOUT_MS = 15_000;
+const IDLE_TIMEOUT_MS = 30_000;
+
+export function packetHeader(type: number, payloadLength: number, sequence: number): Buffer {
+  const buf = Buffer.alloc(HEADER);
+  buf.writeUInt8(type, 0);
+  buf.writeUInt32BE(sequence, 1);
+  buf.writeUInt32BE(payloadLength, 5);
+  return buf;
+}
+
+/** 122-byte auth header; layout per blinkpy API.md. */
+export function authHeader(o: ImmiOptions): Buffer {
+  const u32 = (v: number) => {
+    const b = Buffer.alloc(4);
+    b.writeUInt32BE(v >>> 0);
+    return b;
+  };
+  const padded = (value: string, size: number) => {
+    const b = Buffer.alloc(size);
+    Buffer.from(value, 'utf8').copy(b, 0, 0, size);
+    return Buffer.concat([u32(size), b]);
+  };
+  return Buffer.concat([
+    u32(0x28),
+    padded(o.serial, 16),
+    u32(o.clientId),
+    Buffer.from([0x01, 0x08]),
+    padded(o.liveviewToken, 64),
+    padded(o.connId, 16),
+    u32(1),
+  ]);
+}
+
+export class ImmiStream {
+  private socket: TLSSocket;
+  private timers: NodeJS.Timeout[] = [];
+  private done = false;
+  private pending: Buffer[] = [];
+  private pendingBytes = 0;
+
+  constructor(
+    options: ImmiOptions,
+    private handlers: Handlers,
+  ) {
+    this.socket = connect({
+      host: options.host,
+      port: options.port,
+      servername: isIP(options.host) ? undefined : options.host,
+      // Classic IP / immedia-semi relays have certificates that don't match
+      // the host Blink returns; blinkpy and the phone app do the same.
+      rejectUnauthorized: options.verifyTls,
+    });
+    this.socket.setTimeout(CONNECT_TIMEOUT_MS, () => this.end('the camera relay stopped answering'));
+    this.socket.on('secureConnect', () => this.onConnected(options));
+    this.socket.on('data', (chunk) => this.onData(chunk));
+    this.socket.on('error', (e: NodeJS.ErrnoException) => this.end(e.code ?? e.message));
+    this.socket.on('close', () => this.end(null));
+  }
+
+  stop() {
+    this.done = true;
+    this.cleanup();
+  }
+
+  private onConnected(options: ImmiOptions) {
+    this.socket.setNoDelay(true);
+    this.socket.setTimeout(IDLE_TIMEOUT_MS);
+    this.socket.write(Buffer.concat([authHeader(options), packetHeader(0x0a, 0, 0)]));
+
+    // Relays drop silent consumers after ~15 s: keepalive every 10 s and
+    // latency-stats (sequence 1000, 24 zero bytes) every second.
+    let sequence = 0;
+    const keepalive = () => this.socket.write(packetHeader(0x0a, 0, ++sequence));
+    const stats = Buffer.concat([packetHeader(0x12, 24, 1000), Buffer.alloc(24)]);
+    const latency = () => this.socket.write(stats);
+    keepalive();
+    latency();
+    this.timers.push(setInterval(keepalive, 10_000), setInterval(latency, 1_000));
+  }
+
+  private onData(chunk: Buffer) {
+    this.pending.push(chunk);
+    this.pendingBytes += chunk.length;
+    if (this.pendingBytes < HEADER) return;
+
+    let buf = this.pending.length === 1 ? this.pending[0] : Buffer.concat(this.pending);
+    while (!this.done && buf.length >= HEADER) {
+      const type = buf.readUInt8(0);
+      const length = buf.readUInt32BE(5);
+      if (length > MAX_PAYLOAD) return this.end('unreadable data from the camera relay');
+      if (buf.length < HEADER + length) break;
+      const payload = buf.subarray(HEADER, HEADER + length);
+      buf = buf.subarray(HEADER + length);
+      // 0x08: the relay refused this session (new rms relays, blinkpy #1375).
+      if (type === 0x08) return this.end('the relay rejected the session');
+      if (type === 0x00 && length > 0 && payload[0] === 0x47) this.handlers.onVideo(payload);
+    }
+    this.pending = buf.length ? [buf] : [];
+    this.pendingBytes = buf.length;
+  }
+
+  private end(error: string | null) {
+    if (this.done) return;
+    this.done = true;
+    this.cleanup();
+    this.handlers.onEnd(error);
+  }
+
+  private cleanup() {
+    this.timers.forEach(clearInterval);
+    this.timers = [];
+    this.pending = [];
+    this.socket.destroy();
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "dependencies": {
+    "@expo/vector-icons": "~14.0.4",
+    "expo": "~52.0.0",
+    "expo-asset": "~11.0.5",
+    "expo-constants": "~17.0.8",
+    "expo-crypto": "~14.0.0",
+    "expo-font": "~13.0.4",
+    "expo-navigation-bar": "~4.0.9",
+    "expo-screen-orientation": "~8.0.4",
+    "expo-secure-store": "~14.0.0",
+    "expo-status-bar": "~2.0.0",
+    "expo-video": "~2.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.9",
+    "react-native-safe-area-context": "4.12.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "~18.3.12",
+    "patch-package": "^8.0.1",
+    "typescript": "^5.3.3"
+  },
+  "main": "index.ts",
+  "name": "roomglance",
+  "private": true,
+  "scripts": {
+    "android": "expo run:android",
+    "prebuild": "expo prebuild --platform android",
+    "start": "expo start --dev-client",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "patch-package"
+  },
+  "version": "0.5.3",
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "./modules"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
+index 6e60960..769a24c 100644
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoView.kt
+@@ -29,7 +29,10 @@ import java.util.UUID
+ @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+ class VideoView(context: Context, appContext: AppContext) : ExpoView(context, appContext), VideoPlayerListener {
+   val id: String = UUID.randomUUID().toString()
+-  val playerView: PlayerView = PlayerView(context.applicationContext)
++  // Patched (blink-expo-app): TextureView surface so React Native transforms
++  // (pinch-zoom scale/translate) and overflow clipping apply to the video.
++  val playerView: PlayerView = android.view.LayoutInflater.from(context.applicationContext)
++    .inflate(R.layout.expo_video_texture_player_view, null) as PlayerView
+   val onPictureInPictureStart by EventDispatcher<Unit>()
+   val onPictureInPictureStop by EventDispatcher<Unit>()
+   val onFullscreenEnter by EventDispatcher<Unit>()
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
+index ec7accf..e31a32e 100644
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
+@@ -93,6 +93,13 @@ class VideoPlayer(val context: Context, appContext: AppContext, source: VideoSou
+ 
+   var muted: Boolean by IgnoreSameSet(false) { new: Boolean, old: Boolean ->
+     player.volume = if (new) 0f else userVolume
++    // Blink: drop the audio track while muted. A camera stops sending audio
++    // while its speaker plays (push to talk), and an enabled but starved audio
++    // track makes ExoPlayer stop and buffer, freezing the video.
++    player.trackSelectionParameters = player.trackSelectionParameters
++      .buildUpon()
++      .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, new)
++      .build()
+     sendEvent(PlayerEvent.MutedChanged(new, old))
+   }
+ 
+@@ -260,7 +267,11 @@ class VideoPlayer(val context: Context, appContext: AppContext, source: VideoSou
+ 
+   fun changePlayerView(playerView: PlayerView) {
+     player.clearVideoSurface()
+-    player.setVideoSurfaceView(playerView.videoSurfaceView as SurfaceView?)
++    // Patched (blink-expo-app): the inline PlayerView uses a TextureView.
++    when (val surface = playerView.videoSurfaceView) {
++      is SurfaceView -> player.setVideoSurfaceView(surface)
++      is android.view.TextureView -> player.setVideoTextureView(surface)
++    }
+     playerView.player = player
+   }
+ 
+diff --git a/node_modules/expo-video/android/src/main/res/layout/expo_video_texture_player_view.xml b/node_modules/expo-video/android/src/main/res/layout/expo_video_texture_player_view.xml
+new file mode 100644
+index 0000000..c05eb69
+--- /dev/null
++++ b/node_modules/expo-video/android/src/main/res/layout/expo_video_texture_player_view.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<androidx.media3.ui.PlayerView xmlns:android="http://schemas.android.com/apk/res/android"
++  xmlns:app="http://schemas.android.com/apk/res-auto"
++  android:layout_width="match_parent"
++  android:layout_height="match_parent"
++  app:surface_type="texture_view" />
