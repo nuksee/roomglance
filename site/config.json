@@ -1,6 +1,7 @@
 {
   "name": "Roomglance",
   "domain": "roomglance.trixo.ai",
+  "sourceUrl": "https://github.com/nuksee/roomglance",
   "supportEmail": "support@trixo.ai",
   "updated": "23 December 2026",
   "androidApkUrl": "https://github.com/nuksee/roomglance/releases/download/android-v1.0.1/Roomglance-1.0.1.apk",
