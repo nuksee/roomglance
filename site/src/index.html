@@ -2,22 +2,32 @@
   <div class="band">
     <div class="pitch">
       <h1>All your Blink cameras, live on one screen</h1>
-      <p>{{name}} is an unofficial app for Android phones and Windows laptops. It works with Blink cameras and is not affiliated with Blink or Amazon. Sign in with the Blink account you already have. Every camera can play at the same time.</p>
+      <p>Every room at the same time, on your Android phone or your Windows laptop. Sign in with the Blink account you already have.</p>
       <div class="stores">{{stores}}</div>
+      <p class="note">{{name}} is an unofficial app that works with Blink cameras. It is not affiliated with Blink or Amazon.</p>
     </div>
-    <div class="devices" role="img" aria-label="Example: the app showing a living room live on a laptop, and three cameras live together on a phone.">
-      <div class="laptop"><div class="screen">
-        <p class="bar">Living room <b class="live">Live</b></p>
-        <img src="photos/living-room.jpg" alt="" width="1200" height="675">
-      </div></div>
-      <div class="phone">
-        <p class="bar">All cameras</p>
-        <div class="grid">
-          <figure><img src="photos/kitchen.jpg" alt="" width="480" height="270"><figcaption class="live">Kitchen</figcaption></figure>
-          <figure><img src="photos/back-garden.jpg" alt="" width="800" height="450"><figcaption class="live">Garden</figcaption></figure>
-          <figure class="wide"><img src="photos/front-garden.jpg" alt="" width="640" height="360"><figcaption class="live">Front garden</figcaption></figure>
-        </div>
+    <div class="devices" role="img" aria-label="Example: four cameras live together on a laptop, and the front garden live on a phone with buttons for sound, talking and fullscreen.">
+      <div class="laptop">
+        <div class="lid"><div class="screen">
+          <p class="bar">All cameras</p>
+          <div class="grid">
+            <figure><div class="view"><img src="photos/living-room.jpg" alt="" width="900" height="506"></div><figcaption class="live">Living room</figcaption></figure>
+            <figure><div class="view"><img src="photos/back-garden.jpg" alt="" width="900" height="506"></div><figcaption class="live">Back garden</figcaption></figure>
+            <figure><div class="view"><img src="photos/kitchen.jpg" alt="" width="900" height="506"></div><figcaption class="live">Kitchen</figcaption></figure>
+            <figure><div class="view"><img src="photos/front-garden.jpg" alt="" width="900" height="506"></div><figcaption class="live">Front garden</figcaption></figure>
+          </div>
+        </div></div>
+        <div class="base"></div>
       </div>
+      <div class="phone"><div class="glass">
+        <p class="bar">Front garden <b class="live">Live</b></p>
+        <div class="view"><img src="photos/front-garden.jpg" alt="" width="900" height="506"></div>
+        <div class="controls">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+          <svg class="talk" viewBox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        </div>
+      </div></div>
     </div>
   </div>
 </section>
@@ -28,34 +38,33 @@
     <p>While the video connects, you see the camera’s last photo, dimmed and labelled with the time it was taken. The green Live mark appears once the video is actually playing.</p>
   </div>
   <div class="states" role="img" aria-label="Two pictures of the same garden: a dimmed one marked not live, photo 4:12 p.m., and a bright one marked live.">
-    <figure><img class="dim" src="photos/back-garden.jpg" alt="" width="800" height="450"><figcaption class="old">Not live · photo 4:12 p.m.</figcaption></figure>
-    <figure><img src="photos/back-garden.jpg" alt="" width="800" height="450"><figcaption class="live">Live</figcaption></figure>
+    <figure><div class="view still"><img src="photos/back-garden.jpg" alt="" width="900" height="506"></div><figcaption class="old">Not live · photo 4:12 p.m.</figcaption></figure>
+    <figure><div class="view"><img src="photos/back-garden.jpg" alt="" width="900" height="506"></div><figcaption class="live">Live</figcaption></figure>
   </div>
 </section>
 
-<section class="blue">
+<section class="band features">
+  <h2>The same on your phone and your laptop</h2>
+  <ul>
+    <li><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h16v7H4z"/></svg><h3>Your own layout</h3><p>Watch all cameras together, with small, medium or large pictures in the order you like.</p></li>
+    <li><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20.5 20.5M10.5 7.7v5.6M7.7 10.5h5.6"/></svg><h3>A closer look</h3><p>Go fullscreen and zoom in on the picture.</p></li>
+    <li><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><h3>Hold to talk</h3><p>Hold a button to speak through the camera.</p></li>
+    <li><svg viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6z"/></svg><h3>A new photo</h3><p>Take a fresh picture without starting live view.</p></li>
+    <li><svg viewBox="0 0 24 24"><path d="M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7zM16 9.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z"/></svg><h3>Motion switch</h3><p>Turn motion detection on or off for each camera.</p></li>
+    <li><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4.3l3 1.8"/></svg><h3>Recent motion</h3><p>See when motion was recorded in the last 30 days.</p></li>
+  </ul>
+</section>
+
+<section class="private">
   <div class="band">
-    <h2>What you can do</h2>
-    <p>On your Android phone and your Windows laptop alike:</p>
-    <ul class="cols">
-      <li>Watch all cameras together, with small, medium or large pictures in the order you like</li>
-      <li>Go fullscreen and zoom in on the picture</li>
-      <li>Hold a button to talk through the camera</li>
-      <li>Take a new photo without starting live view</li>
-      <li>Turn motion detection on or off for each camera</li>
-      <li>See when motion was recorded in the last 30 days</li>
-    </ul>
+    <h2>Your video goes from Blink to you</h2>
+    <ol class="path">
+      <li><b>Your camera</b><span>sends video to Blink, as it always does</span></li>
+      <li><b>Blink’s servers</b><span>pass it on over an encrypted connection</span></li>
+      <li><b>Your phone or laptop</b><span>plays it, and the app doesn’t record it</span></li>
+    </ol>
+    <p>There is no server of ours in between, and no ads or tracking. Your password is used once to sign in to Blink and is never saved. <a href="privacy.html">Read the privacy policy</a></p>
   </div>
-</section>
-
-<section class="band private">
-  <h2>Your video goes from Blink to you</h2>
-  <ol class="path">
-    <li><b>Your camera</b><span>sends video to Blink, as it always does</span></li>
-    <li><b>Blink’s servers</b><span>pass it on over an encrypted connection</span></li>
-    <li><b>Your phone or laptop</b><span>plays it, and the app doesn’t record it</span></li>
-  </ol>
-  <p>There is no server of ours in between, and no ads or tracking. Your password is used once to sign in to Blink and is never saved. <a href="privacy.html">Read the privacy policy</a></p>
 </section>
 
 <section class="band know">
