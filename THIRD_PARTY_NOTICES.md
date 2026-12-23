@@ -40,5 +40,7 @@ SOFTWARE.
   [expo-video](https://github.com/expo/expo), MIT license,
   Copyright (c) 2015-present 650 Industries, Inc. (aka Expo). The license text
   is the same as above.
+- `desktop/demo/`: pictures and video of made-up homes, generated with Google
+  Gemini. They show no real place.
 
 Packages installed by npm keep their own licenses.

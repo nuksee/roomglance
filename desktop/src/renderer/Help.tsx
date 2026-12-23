@@ -27,7 +27,7 @@ const TEXT: Record<Page, ReactNode> = {
       </Topic>
       <Topic title="Try the demo">
         <p>
-          “Try the demo” on the sign-in page shows made-up cameras with recorded drawings, so you can look around
+          “Try the demo” on the sign-in page shows made-up cameras with generated pictures, so you can look around
           without a Blink account. Nothing in it is real or live.
         </p>
       </Topic>

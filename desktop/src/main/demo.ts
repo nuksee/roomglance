@@ -19,7 +19,9 @@ export function resetDemo() {
   cameras = [
     { id: 1, name: 'Living room', file: 'living-room', motion: true, photoAt: now - 12 * MINUTE },
     { id: 2, name: 'Front garden', file: 'front-garden', motion: true, photoAt: now - 47 * MINUTE },
-    { id: 3, name: 'Garage', file: null, motion: false, photoAt: 0 },
+    { id: 3, name: 'Kitchen', file: 'kitchen', motion: false, photoAt: now - 25 * MINUTE },
+    { id: 4, name: 'Back garden', file: 'back-garden', motion: true, photoAt: now - 190 * MINUTE },
+    { id: 5, name: 'Garage', file: null, motion: false, photoAt: 0 },
   ];
 }
 
@@ -41,7 +43,7 @@ export function demoCameras(): CameraInfo[] {
   }));
 }
 
-/** The same drawing with a new time. */
+/** The same picture with a new time. */
 export async function takeDemoPhoto(cameraId: number): Promise<void> {
   const camera = online(cameraId);
   await new Promise((r) => setTimeout(r, 1200));
@@ -53,9 +55,10 @@ export function setDemoMotion(cameraId: number, enabled: boolean) {
 }
 
 export function demoClips(): ClipInfo[] {
+  const names = ['Front garden', 'Back garden', 'Living room', 'Front garden', 'Back garden'];
   return [47, 190, 610, 1500, 2900].map((minutes, i) => ({
     id: i + 1,
-    cameraName: i % 2 ? 'Living room' : 'Front garden',
+    cameraName: names[i],
     createdAt: new Date(Date.now() - minutes * MINUTE).toISOString(),
   }));
 }

@@ -53,7 +53,7 @@ await build({
 });
 const html = await readFile('src/renderer/index.html', 'utf8');
 await writeFile('dist/ui/index.html', html.replace('__APP_NAME__', productName));
-for (const name of ['living-room', 'front-garden']) {
+for (const name of ['living-room', 'front-garden', 'kitchen', 'back-garden']) {
   for (const type of ['jpg', 'ts']) await cp(`demo/${name}.${type}`, `dist/demo/${name}.${type}`);
 }
 await cp('src/renderer/style.css', 'dist/ui/style.css');
