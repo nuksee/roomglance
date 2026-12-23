@@ -8,9 +8,9 @@
   "androidVersion": "1.0.1",
   "androidSize": "27 MB",
   "androidSha256": "ed0a7c9f499b769da7c85ed7d4c1ca87850ba901c6dbcdeb9a2519360d40a8ce",
-  "windowsInstallerUrl": "",
-  "windowsVersion": "",
-  "windowsSize": "",
-  "windowsSha256": "",
+  "windowsInstallerUrl": "https://github.com/nuksee/roomglance/releases/download/windows-v1.0.4/Roomglance.Setup.1.0.4.exe",
+  "windowsVersion": "1.0.4",
+  "windowsSize": "140 MB",
+  "windowsSha256": "cfb82ad85d7a37cae5d6e5f9f4e678519f360ac3cf5336e10de26ac2740f9b97",
   "microsoftStoreUrl": ""
 }
