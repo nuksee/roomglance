@@ -85,7 +85,10 @@ https
       });
     if (url.pathname.startsWith('/media/')) return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(photo);
     const owl = /\/owls\/(\d+)\/(thumbnail|config)$/.exec(url.pathname);
-    if (owl?.[2] === 'config') motion[owl[1]] = JSON.parse(body).enabled;
+    if (owl?.[2] === 'config') {
+      motion[owl[1]] = JSON.parse(body).enabled;
+      return json(202, { id: 78 });
+    }
     if (owl?.[2] === 'thumbnail') {
       photoAt[owl[1]] = Math.floor(Date.now() / 1000);
       return json(200, { id: 77 });

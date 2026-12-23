@@ -517,12 +517,22 @@ export async function setMotionEnabled(
     camera.type === 'owl'
       ? `/api/v1/accounts/${session.accountId}/networks/${camera.networkId}/owls/${camera.id}/config`
       : `/network/${camera.networkId}/camera/${camera.id}/${enabled ? 'enable' : 'disable'}`;
-  const { session: s, status } = await api(session, path, {
-    method: 'POST',
-    body: JSON.stringify(camera.type === 'owl' ? { enabled } : {}),
-  });
-  if (status !== 200) throw new BlinkError('Changing motion detection failed.', status);
-  return s;
+  const init = { method: 'POST', body: JSON.stringify(camera.type === 'owl' ? { enabled } : {}) };
+  let res = await api<{ message?: string }>(session, path, init);
+  for (let attempt = 0; res.status === 409 && attempt < 3; attempt++) {
+    await sleep(2000 * (attempt + 1));
+    res = await api<{ message?: string }>(res.session, path, init);
+  }
+  // Blink may answer with another success code than 200 (the change is only queued for the camera).
+  if (res.status >= 200 && res.status < 300) return res.session;
+
+  // Before calling it a failure, look at what the setting is now.
+  const now = await fetchCameras(res.session).catch(() => null);
+  const found = now?.cameras.find((c) => c.id === camera.id && c.type === camera.type);
+  if (now && found?.motionEnabled === enabled) return now.session;
+
+  const reason = typeof res.data?.message === 'string' ? `${res.data.message}, ` : '';
+  throw new BlinkError(`Changing motion detection failed. Blink said: ${reason}code ${res.status}.`, res.status);
 }
 
 export async function fetchClips(

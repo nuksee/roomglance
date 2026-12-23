@@ -1,7 +1,7 @@
 {
   "name": "roomglance",
   "productName": "Roomglance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Watch your Blink cameras live on a Windows PC",
   "author": "Kaveh",
   "private": true,
