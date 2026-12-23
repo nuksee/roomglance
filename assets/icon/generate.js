@@ -95,6 +95,7 @@ function ico(images) {
   write('android-monochrome.png', await render(zoom(MONOCHROME, 0.88), 1024));
 
   write('icon.png', await render(windowsTile(CAMERA, 1.36), 1024));
+  write('../../site/src/icon.png', await render(windowsTile(CAMERA, 1.36), 192)); // web page
   const images = [];
   for (const size of [16, 20, 24, 32, 40, 48, 64, 128, 256]) {
     images.push({ size, png: await render(windowsIcon(size), size) });

@@ -32,8 +32,8 @@ const fill = (html) =>
 
 const PAGES = {
   'index.html': {
-    title: '{{name}}: your Blink cameras, live together',
-    description: 'An independent Android and Windows app for watching your Blink cameras live.',
+    title: 'Watch Blink cameras on a Windows PC or Android | {{name}}',
+    description: 'See all your Blink cameras live on one screen, on your Windows PC or Android phone. {{name}} is an unofficial app that uses your own Blink account.',
   },
   'privacy.html': {
     title: 'Privacy policy for {{name}}',
@@ -45,19 +45,37 @@ const PAGES = {
   },
 };
 
+// What search engines read about the app. Only facts that are on the page too.
+const appDetails = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: config.name,
+  description: PAGES['index.html'].description.replace('{{name}}', config.name),
+  url: `https://${config.domain}/`,
+  image: `https://${config.domain}/share.jpg`,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Windows, Android',
+}).replace(/</g, '\\u003c');
+const address = (file) => `https://${config.domain}/${file === 'index.html' ? '' : file.replace('.html', '')}`;
+
 rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'));
 const layout = read('src/layout.html');
 for (const [file, { title, description }] of Object.entries(PAGES)) {
   const page = layout
-    .replace('{{title}}', () => title)
-    .replace('{{description}}', () => description)
+    .replaceAll('{{title}}', () => title)
+    .replaceAll('{{description}}', () => description)
+    .replaceAll('{{url}}', () => address(file))
+    .replace('{{appDetails}}', () =>
+      file === 'index.html' ? `\n<script type="application/ld+json">${appDetails}</script>` : '')
     .replace('{{content}}', () => read(`src/${file}`))
     .replace(`href="${file}"`, `href="${file}" aria-current="page"`);
   writeFileSync(at(`dist/${file}`), fill(page));
 }
-for (const file of ['style.css', 'hanken-grotesk.woff2', 'hanken-grotesk-LICENSE.txt'])
+const addresses = Object.keys(PAGES).map((file) => `  <url><loc>${address(file)}</loc></url>\n`).join('');
+writeFileSync(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses}</urlset>\n`);
+writeFileSync(at('dist/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: https://${config.domain}/sitemap.xml\n`);
+for (const file of ['style.css', 'icon.png', 'share.jpg', 'hanken-grotesk.woff2', 'hanken-grotesk-LICENSE.txt'])
   copyFileSync(at(`src/${file}`), at(`dist/${file}`));
 for (const dir of ['photos', 'screenshots']) cpSync(at(`src/${dir}`), at(`dist/${dir}`), { recursive: true });
-copyFileSync(at('../assets/icon/icon.png'), at('dist/icon.png'));
 console.log(`Built site/dist for "${config.name}"`);

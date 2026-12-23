@@ -98,12 +98,14 @@ The installer is unsigned, so Windows SmartScreen may warn the first time.
 
 ## Web page
 
-`site/` is the app's web page with its privacy policy and support page. It is a
-draft and is not online. The name, web address, support address and store links
-are only in `site/config.json`; `node site/build.mjs` writes plain files to
-`site/dist/`. `site/vercel.json` holds the settings for Vercel, which already hosts
-trixo.ai (set the project's Root Directory to `site`). The camera pictures
-in `site/src/photos/` are generated examples: don't publish screenshots of real homes.
+`site/` is the app's web page with its privacy policy and support page, online at
+https://roomglance.trixo.ai (a push to `main` updates it). The name, web address,
+support address and store links are only in `site/config.json`; `node site/build.mjs`
+writes plain files to `site/dist/`. `site/vercel.json` holds the settings for Vercel,
+which already hosts trixo.ai (set the project's Root Directory to `site`). The camera
+pictures in `site/src/photos/` are generated examples: don't publish screenshots of real
+homes. `site/src/share.jpg` is the picture shown when someone shares the link; after
+changing the top of the page, build it and run `node site/share.mjs`, then build again.
 Update `site/src/privacy.html` whenever the app stores or sends something new.
 
 ## Known limitations / unverified
