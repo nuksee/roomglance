@@ -19,7 +19,7 @@ npm start              # expo start --dev-client (after installing a dev build)
 eas build --profile development --platform android
 ```
 
-Release signing: `scripts/create-release-key.sh <folder outside the repo>` makes the key once; its `RELEASE_*` Gradle properties make `assembleRelease` (APK) and `bundleRelease` (AAB) use it, through `plugins/withReleaseSigning.js`. Without them a release build is debug-signed: fine for testing, not for publishing. `app.config.js` works out Android's `versionCode` from the version in `app.json`, so raise that version (and `package.json`'s) for every published build.
+Release signing: `scripts/create-release-key.sh <folder outside the repo>` makes the key once; its `RELEASE_*` Gradle properties make `assembleRelease` (APK) and `bundleRelease` (AAB) use it, through `plugins/withReleaseSigning.js`. Without them a release build is debug-signed: fine for testing, not for publishing. `app.config.js` works out Android's `versionCode` from the version in `app.json`, so raise that version (and `package.json`'s) for every published build. Published APKs are arm64 only (`-PreactNativeArchitectures=arm64-v8a`); `plugins/withMatchingAbis.js` makes other phones refuse the install.
 
 Changes to Kotlin code in `modules/blink-immi/` need a native rebuild (`npm run android` or a new EAS build); JS-only changes hot-reload in the dev client.
 

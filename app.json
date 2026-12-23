@@ -38,10 +38,11 @@
           ]
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withMatchingAbis"
     ],
     "scheme": "roomglance",
     "slug": "roomglance",
-    "version": "1.0.0"
+    "version": "1.0.1"
   }
 }
