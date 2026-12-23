@@ -85,7 +85,11 @@ b.live{color:var(--live)}
 .shots{padding-top:0}
 .shots>p{margin-top:16px;color:var(--soft)}
 .gallery{margin-top:clamp(32px,4vw,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,40px) clamp(16px,2.4vw,28px)}
-.gallery figure:first-child{grid-column:1/-1}
+.shots:not(.phones) figure:first-child{grid-column:1/-1}
+.phones .gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+.phones .gallery a{border-radius:clamp(16px,2vw,24px)}
+.phones figcaption{text-align:center}
+.viewer.tall .stage img{border-radius:20px}
 .gallery a{display:block;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 24px 48px -26px #0c1a2999}
 .gallery img{display:block;width:100%;height:auto}
 .gallery figcaption{margin-top:14px;font-size:16px;font-weight:600;line-height:1.35}
@@ -140,6 +144,7 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
 }
 @media(max-width:600px){
   .features ul,.gallery{grid-template-columns:minmax(0,1fr);gap:28px}
+  .phones .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .devices{padding-bottom:30%}
   .laptop{width:94%}
   .lid{border-radius:11px 11px 0 0}
@@ -153,8 +158,8 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
 /* Upright phone: show the screenshot at a readable size and let it slide sideways. */
 @media(max-width:600px) and (orientation:portrait){
   .viewer[open]{padding-inline:0}
-  .stage{overflow-x:auto;grid-template-columns:auto;place-items:center start;padding-inline:12px}
-  .stage img{max-width:none;width:230vw}
+  .viewer:not(.tall) .stage{overflow-x:auto;grid-template-columns:auto;place-items:center start;padding-inline:12px}
+  .viewer:not(.tall) .stage img{max-width:none;width:230vw}
 }
 
 /* Motion: only for people who have not asked for less of it. Nothing depends on it. */
@@ -200,6 +205,10 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
     .gallery figure{view-timeline:--shot}
     .gallery a{transform-origin:50% 100%;animation:tip linear backwards;animation-timeline:--shot;animation-range:entry 0% cover 38%}
 
+    /* Phone screenshots: they come up side by side, each a little later than the one before. */
+    .phones .gallery a{animation-name:slide-up;animation-range:entry 0% cover calc(24% + var(--late,0%))}
+    .phones figure:nth-child(even){--late:7%;--from:110px}
+
     /* Private path: the video's route is traced from the camera to you. */
     .path{view-timeline:--path}
     .path li{--at:10%}
@@ -226,6 +235,7 @@ footer a{color:#e6eef6;display:inline-block;padding:8px 0;margin-right:24px}
 @keyframes brighten{from{opacity:.42;filter:grayscale(.45)}}
 @keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
 @keyframes tip{from{opacity:.2;transform:perspective(1200px) rotateX(16deg) scale(.94)}}
+@keyframes slide-up{from{opacity:.2;translate:0 var(--from,50px)}}
 @keyframes pop{from{scale:0}}
 @keyframes trace{from{transform:scale(0,1)}}
 @keyframes trace-down{from{transform:scale(1,0)}}

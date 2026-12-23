@@ -63,6 +63,17 @@
   </ul>
 </section>
 
+<section class="band shots phones">
+  <h2>The Android app</h2>
+  <p>Watch your Blink cameras on your phone, one at a time or all together. These are the app’s own screens, shown with made-up cameras.</p>
+  <div class="gallery">
+    <figure><a href="screenshots/android-cameras.webp"><img src="screenshots/android-cameras.webp" alt="The camera list on Android, with a button to watch all cameras live, and a photo and motion switch for each camera." width="824" height="1784" loading="lazy"></a><figcaption>All your cameras</figcaption></figure>
+    <figure><a href="screenshots/android-all-cameras.webp"><img src="screenshots/android-all-cameras.webp" alt="Four cameras live together on an Android phone, two large and two small." width="824" height="1784" loading="lazy"></a><figcaption>Live together</figcaption></figure>
+    <figure><a href="screenshots/android-one-camera.webp"><img src="screenshots/android-one-camera.webp" alt="The front garden camera live on an Android phone, with buttons for sound, talking and fullscreen." width="824" height="1784" loading="lazy"></a><figcaption>One camera</figcaption></figure>
+    <figure><a href="screenshots/android-layout.webp"><img src="screenshots/android-layout.webp" alt="The layout panel on Android, for choosing small, medium or large pictures." width="824" height="1784" loading="lazy"></a><figcaption>Your own layout</figcaption></figure>
+  </div>
+</section>
+
 <section class="band shots">
   <h2>The Windows app</h2>
   <p>Watch your Blink cameras on your PC, without an Android emulator. These screenshots are from the app’s built-in demo, with made-up cameras. You can try it without a Blink account.</p>
@@ -107,7 +118,7 @@
 <script>
 // Screenshots enlarge over the page. Without this script they are plain links to the picture.
 {
-  const links = [...document.querySelectorAll('.gallery a')];
+  let links = []; // the screenshots of the gallery that was opened
   const viewer = document.querySelector('.viewer');
   const stage = viewer.querySelector('.stage');
   const picture = stage.querySelector('img');
@@ -115,17 +126,20 @@
   const show = (index) => {
     shown = (index + links.length) % links.length;
     const link = links[shown];
+    const { width, height } = link.querySelector('img').attributes;
+    viewer.classList.toggle('tall', +height.value > +width.value);
     picture.src = link.href;
     picture.alt = link.querySelector('img').alt;
     stage.scrollLeft = 0;
     viewer.querySelector('p').textContent =
       `${link.parentElement.querySelector('figcaption').textContent} · ${shown + 1} of ${links.length}`;
   };
-  links.forEach((link, index) =>
+  document.querySelectorAll('.gallery a').forEach((link) =>
     link.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || !viewer.showModal) return;
       event.preventDefault();
-      show(index);
+      links = [...link.closest('.gallery').querySelectorAll('a')];
+      show(links.indexOf(link));
       viewer.showModal();
       document.documentElement.style.overflow = 'hidden';
     }),
