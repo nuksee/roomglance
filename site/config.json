@@ -3,9 +3,9 @@
   "domain": "roomglance.trixo.ai",
   "supportEmail": "support@trixo.ai",
   "updated": "23 December 2026",
-  "androidApkUrl": "",
-  "androidVersion": "",
-  "androidSize": "",
-  "androidSha256": "",
+  "androidApkUrl": "https://github.com/nuksee/roomglance/releases/download/android-v1.0.1/Roomglance-1.0.1.apk",
+  "androidVersion": "1.0.1",
+  "androidSize": "27 MB",
+  "androidSha256": "ed0a7c9f499b769da7c85ed7d4c1ca87850ba901c6dbcdeb9a2519360d40a8ce",
   "microsoftStoreUrl": ""
 }
