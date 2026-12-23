@@ -177,69 +177,62 @@ footer .maker{display:inline;margin:0}
   .view:not(.still) img{animation:drift 26s ease-in-out infinite alternate}
   .grid figure:nth-child(even) img{animation-duration:32s;animation-direction:alternate-reverse}
   .live::before{animation:pulse 2.6s ease-in-out infinite}
-  .path li::before{animation:pulse 3s ease-in-out infinite}
-  .path li:nth-child(2)::before{animation-delay:.5s}
-  .path li:nth-child(3)::before{animation-delay:1s}
-  /* Each section moves in its own way as it scrolls into view; browsers without this just show it.
-     Timelines are named on the outer box because view() inside an overflow:hidden box never moves. */
-  @supports(animation-timeline:view()){
-    .features h2,.shots h2,.private h2,.know h2,.shots>p,.gallery figcaption,.private p{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 100%}
-
-    /* Hero: the phone and laptop part slightly as the page scrolls away. */
+  /* Hero: the phone and laptop part slightly as the page scrolls away. */
+  @supports(animation-timeline:scroll()){
     .phone,.laptop{animation-name:rise,lift;animation-duration:1s,auto;animation-timing-function:cubic-bezier(.2,.7,.2,1),linear;animation-fill-mode:backwards,both;animation-timeline:auto,scroll(root);animation-range:normal,0px 800px}
     .laptop{--lift:22px}
     .phone{--lift:-44px}
-
-    /* Honest "Live": the picture brightens first, and only then gets its Live mark. */
-    .honest>:first-child{animation:from-left linear backwards;animation-timeline:view();animation-range:entry 0% cover 30%}
-    .states figure{view-timeline:--state}
-    .states .view:not(.still) img{animation:drift 26s ease-in-out infinite alternate,brighten linear backwards;animation-timeline:auto,--state;animation-range:normal,cover 15% cover 38%}
-    .states .live{animation:appear linear backwards;animation-timeline:--state;animation-range:cover 38% cover 43%}
-
-    /* Features: the icons draw themselves, one after the other along a row. */
-    .features li{view-timeline:--feature;--late:0%}
-    .features li:nth-child(3n+2){--late:5%}
-    .features li:nth-child(3n){--late:10%}
-    .features path{animation:draw linear backwards;animation-timeline:--feature;animation-range:cover calc(8% + var(--late)) cover calc(30% + var(--late))}
-    .features h3,.features li p{animation:appear linear backwards;animation-timeline:--feature;animation-range:cover calc(6% + var(--late)) cover calc(20% + var(--late))}
-
-    /* Screenshots: they tip up from lying back to facing you. */
-    .gallery figure{view-timeline:--shot}
-    .gallery a{transform-origin:50% 100%;animation:tip linear backwards;animation-timeline:--shot;animation-range:entry 0% cover 38%}
-
-    /* Phone screenshots: they come up side by side, each a little later than the one before. */
-    .phones .gallery a{animation-name:slide-up;animation-range:entry 0% cover calc(24% + var(--late,0%))}
-    .phones figure:nth-child(even){--late:7%;--from:110px}
-
-    /* Private path: the video's route is traced from the camera to you. */
-    .path{view-timeline:--path}
-    .path li{--at:10%}
-    .path li:nth-child(2){--at:21%}
-    .path li:nth-child(3){--at:32%}
-    .path b,.path span{animation:appear linear backwards;animation-timeline:--path;animation-range:cover var(--at) cover calc(var(--at) + 8%)}
-    .path li::before{animation:pulse 3s ease-in-out infinite,pop linear backwards;animation-timeline:auto,--path;animation-range:normal,cover var(--at) cover calc(var(--at) + 5%)}
-    .path li::after{transform-origin:0 0;animation:trace linear backwards;animation-timeline:--path;animation-range:cover calc(var(--at) + 3%) cover calc(var(--at) + 12%)}
-
-    @media(max-width:860px){.path li::after{animation-name:trace-down}}
-
-    /* Before you install: a line is ruled, and the text drops from it. */
-    .know dl div{view-timeline:--fact;animation:rule linear backwards;animation-timeline:--fact;animation-range:entry 0% entry 90%}
-    .know dt,.know dd{animation:drop linear backwards;animation-timeline:--fact;animation-range:entry 35% entry 100%}
   }
+
+  /* Each section below moves once, in its own way, when it is well inside the window.
+     The script in index.html puts "waiting" on a part and takes it off to play it; without
+     the script everything is simply there. Text and screenshots never start out invisible. */
+  .features path,.path li::before,.path li::after,.path li>*,.know dl div,.gallery figure,.gallery a,.states img,.states figcaption{--ease:cubic-bezier(.2,.7,.2,1)}
+
+  /* Honest "Live": the picture brightens first, and only then gets its Live mark. */
+  .states .view:not(.still) img{transition:opacity .9s .35s,filter .9s .35s}
+  .states .live{transition:opacity .35s 1.25s}
+  .states.waiting .view:not(.still) img{opacity:.42;filter:grayscale(.45)}
+  .states.waiting .live{opacity:0}
+
+  /* Features: the icons draw themselves, one after the other along a row. */
+  .features path{stroke-dasharray:1;transition:stroke-dashoffset .9s var(--late,0s) ease-in-out,opacity .1s var(--late,0s)}
+  .features li:nth-child(3n+2){--late:.15s}
+  .features li:nth-child(3n){--late:.3s}
+  .features .waiting path{stroke-dashoffset:1;opacity:0}
+
+  /* Phone screenshots come up side by side; the large Windows one tips up to face you. */
+  .phones figure{transition:translate .8s var(--late,0s) var(--ease)}
+  .phones figure:nth-child(2){--late:.1s}
+  .phones figure:nth-child(3){--late:.2s}
+  .phones figure:nth-child(4){--late:.3s}
+  .phones .waiting{translate:0 70px}
+  .shots:not(.phones) figure:first-child a{transform-origin:50% 100%;transition:transform .9s var(--ease)}
+  .shots:not(.phones) .waiting:first-child a{transform:perspective(1200px) rotateX(16deg) scale(.94)}
+
+  /* Private path: the video's route is traced from the camera to you. */
+  .path li{--at:0s}
+  .path li:nth-child(2){--at:.75s}
+  .path li:nth-child(3){--at:1.5s}
+  .path li::before{transition:scale .35s var(--at) var(--ease)}
+  .path li::after{transform-origin:0 0;transition:transform .55s calc(var(--at) + .25s) ease-in-out}
+  .path li>*{transition:opacity .4s var(--at)}
+  .path.waiting li::before{scale:0}
+  .path.waiting li::after{transform:scale(0,1)}
+  .path.waiting li>*{opacity:.35}
+
+  /* Before you install: a line is ruled above each point. The warnings are always readable. */
+  .know dl div{transition:background-size .9s var(--late,0s) var(--ease)}
+  .know dl div:nth-child(2){--late:.12s}
+  .know dl div:nth-child(3){--late:.24s}
+  .know .waiting{background-size:0 1px}
+
+  /* Going back to waiting is never animated. */
+  .waiting,.waiting *,.waiting ::before,.waiting ::after{transition:none!important}
 }
+@media(max-width:860px) and (prefers-reduced-motion:no-preference){.path.waiting li::after{transform:scale(1,0)}}
 @keyframes rise{from{opacity:0;translate:0 20px}}
 @keyframes drift{from{scale:1.01}to{scale:1.06;translate:-1% .8%}}
 @keyframes pulse{50%{opacity:.4}}
 @keyframes open{from{opacity:0;scale:.97}}
-@keyframes appear{from{opacity:0}}
 @keyframes lift{to{transform:translateY(var(--lift))}}
-@keyframes from-left{from{opacity:0;translate:-32px 0}}
-@keyframes brighten{from{opacity:.42;filter:grayscale(.45)}}
-@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
-@keyframes tip{from{opacity:.2;transform:perspective(1200px) rotateX(16deg) scale(.94)}}
-@keyframes slide-up{from{opacity:.2;translate:0 var(--from,50px)}}
-@keyframes pop{from{scale:0}}
-@keyframes trace{from{transform:scale(0,1)}}
-@keyframes trace-down{from{transform:scale(1,0)}}
-@keyframes rule{from{background-size:0 1px}}
-@keyframes drop{from{opacity:0;translate:0 -12px}}

@@ -123,6 +123,30 @@
   <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </dialog>
 <script>
+// Each part plays its animation once, when its top is a third of the way up the window.
+{
+  const parts = document.querySelectorAll('.states,.features li,.gallery figure,.path,.know dl div');
+  const play = (part) => {
+    part.classList.remove('waiting');
+    watcher.unobserve(part);
+  };
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries)
+        if (isIntersecting || boundingClientRect.top < 0) play(target);
+    },
+    { rootMargin: '0px 0px -33% 0px' },
+  );
+  for (const part of parts) {
+    part.classList.add('waiting');
+    watcher.observe(part);
+  }
+  // The last parts may never get that far up a tall window.
+  addEventListener('scroll', () => {
+    if (scrollY + innerHeight > document.documentElement.scrollHeight - 40) parts.forEach(play);
+  }, { passive: true });
+}
+
 // Screenshots enlarge over the page. Without this script they are plain links to the picture.
 {
   let links = []; // the screenshots of the gallery that was opened
