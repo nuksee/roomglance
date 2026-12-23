@@ -20,6 +20,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .top .brand{color:#fff;font-size:18px;font-weight:640;letter-spacing:-.01em;gap:11px}
 .brand img{width:32px;height:32px}
 nav{display:flex;gap:clamp(18px,3vw,36px)}
+nav span{white-space:pre}
 nav a:hover,nav [aria-current]{color:#fff;text-decoration:underline;text-decoration-thickness:1px}
 
 .hero{color:#fff;overflow:hidden;background:radial-gradient(60% 55% at 50% 62%,#24588f 0,#133457 45%,#08182900 100%),var(--deep)}
@@ -34,6 +35,15 @@ a.store:hover{background:#d5e9ff}
 .store.soon{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff3d;color:#fff}
 a.store small{color:#4b5b6b}
 .pitch .how{font-size:16px}
+.get{margin-top:clamp(28px,3vw,40px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.get .stores{justify-content:flex-start;margin:0}
+.get .store{background:light-dark(var(--deep),#fff);color:light-dark(#fff,var(--deep))}
+.get a.store:hover{background:light-dark(#1d3a57,#d5e9ff)}
+.get .store small{color:light-dark(#c1d3e5,#4b5b6b)}
+.get .store.soon{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.get .store.soon small{color:var(--soft)}
+.get .how{font-size:16px}
+.get .how a{color:inherit;margin:0}
 .how a{color:var(--sky);display:inline-block;padding:8px 0;margin:0 12px}
 .store small{font-size:14px;font-weight:450;color:#c1d3e5}
 
@@ -145,6 +155,12 @@ footer .maker{display:inline;margin:0}
   .path li:not(:last-child)::after{left:5px;right:auto;top:26px;bottom:1px;width:1px;height:auto}
 }
 @media(max-width:600px){
+  .top{flex-wrap:wrap;gap:0 16px;padding-block:10px 6px}
+  nav{width:100%;justify-content:space-between;gap:10px}
+  nav a{white-space:nowrap}
+}
+@media(max-width:359px){nav span{display:none}}
+@media(max-width:600px){
   .features ul,.gallery{grid-template-columns:minmax(0,1fr);gap:28px}
   .phones .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .devices{padding-bottom:30%}
@@ -166,6 +182,7 @@ footer .maker{display:inline;margin:0}
 
 /* Motion: only for people who have not asked for less of it. Nothing depends on it. */
 @media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
   .viewer[open] .stage img{animation:open .28s cubic-bezier(.2,.7,.2,1)}
   .viewer[open]::backdrop{animation:open .2s}
   .pitch>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}

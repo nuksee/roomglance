@@ -26,14 +26,18 @@ const button = (label, platform, url, detail = '') =>
     ? `<a class="store" href="${escape(url)}">${label}${detail && `<small>${escape(detail)}</small>`}</a>`
     : `<span class="store soon">${platform}<small>Coming soon</small></span>`;
 
+const android = button('Download for Android', 'Android', config.androidApkUrl, `Version ${config.androidVersion}, ${config.androidSize}`);
+const windows =
+  (config.windowsInstallerUrl
+    ? button('Download Windows installer', '', config.windowsInstallerUrl, `Version ${config.windowsVersion}, ${config.windowsSize}`)
+    : '') +
+  button('Get it on Microsoft Store', config.windowsInstallerUrl ? 'Microsoft Store' : 'Windows', config.microsoftStoreUrl);
+
 const values = {
   ...Object.fromEntries(Object.entries(config).map(([key, value]) => [key, escape(value)])),
-  stores:
-    button('Download for Android', 'Android', config.androidApkUrl, `Version ${config.androidVersion}, ${config.androidSize}`) +
-    (config.windowsInstallerUrl
-      ? button('Download Windows installer', '', config.windowsInstallerUrl, `Version ${config.windowsVersion}, ${config.windowsSize}`)
-      : '') +
-    button('Get it on Microsoft Store', config.windowsInstallerUrl ? 'Microsoft Store' : 'Windows', config.microsoftStoreUrl),
+  androidStores: android,
+  windowsStores: windows,
+  stores: android + windows,
 };
 const fill = (html) =>
   html.replace(/<!--if (\w+)-->\n?([^]*?)<!--end-->\n?/g, (_, key, text) => (config[key] ? text : '')).replace(/\{\{(\w+)\}\}/g, (_, key) => {
@@ -80,7 +84,8 @@ for (const [file, { title, description }] of Object.entries(PAGES)) {
     .replace('{{appDetails}}', () =>
       file === 'index.html' ? `\n<script type="application/ld+json">${appDetails}</script>` : '')
     .replace('{{content}}', () => read(`src/${file}`))
-    .replace(`href="${file}"`, `href="${file}" aria-current="page"`);
+    .replace(`href="${file}"`, `href="${file}" aria-current="page"`)
+    .replaceAll(`href="${file}#`, 'href="#');
   writeFileSync(at(`dist/${file}`), fill(page));
 }
 const addresses = Object.keys(PAGES).map((file) => `  <url><loc>${address(file)}</loc></url>\n`).join('');
