@@ -2,6 +2,22 @@
 <h1>Support</h1>
 <p class="lead">Write to <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>. Say whether you use Android or Windows, which camera model you have, and what the app showed. Never send your Blink password or a verification code.</p>
 
+<!--if androidApkUrl-->
+<h2 id="android">Installing on Android</h2>
+<p>You need Android 7 or later.</p>
+<ol>
+  <li>Open <a href="index.html">this website</a> on your phone and tap <b>Download for Android</b>.</li>
+  <li>Open the downloaded file. Your browser may warn you about files of this kind.</li>
+  <li>If Android asks, allow your browser to install apps, then go back and tap <b>Install</b>.</li>
+  <li>Open {{name}} and sign in with your Blink account.</li>
+</ol>
+<p>Only download the app from this website. After installing, you can turn off your browser’s permission to install apps again.</p>
+<h3>Getting a new version</h3>
+<p>The app does not update itself. Come back here for new versions and install them over the old one, which keeps you signed in.</p>
+<h3>Checking the file</h3>
+<p>If you want to be sure the download is ours, compare its SHA-256 for version {{androidVersion}}:<br><code>{{androidSha256}}</code></p>
+
+<!--end-->
 <h2>Signing in</h2>
 <h3>“Blink rejected the sign-in (406)”</h3>
 <p>Blink sometimes blocks sign-ins for a short time. Wait a few minutes before you try again, because repeated attempts can make it last longer.</p>

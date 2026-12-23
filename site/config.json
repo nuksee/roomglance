@@ -3,6 +3,9 @@
   "domain": "roomglance.trixo.ai",
   "supportEmail": "support@trixo.ai",
   "updated": "23 December 2026",
-  "googlePlayUrl": "",
+  "androidApkUrl": "",
+  "androidVersion": "",
+  "androidSize": "",
+  "androidSha256": "",
   "microsoftStoreUrl": ""
 }
