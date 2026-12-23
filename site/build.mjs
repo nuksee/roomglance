@@ -5,8 +5,9 @@
  *
  * The app's name, web address, support address and download links are only in
  * config.json. An empty link shows the platform as "coming soon", without
- * promising a store. The Android app is a file from our own GitHub release, so
- * its version, size and SHA-256 must be filled in with its link.
+ * promising a store. The Android app and the Windows installer are files from our
+ * own GitHub releases, so their version, size and SHA-256 must be filled in with
+ * their links.
  * Text between <!--if key--> and <!--end--> is left out while that key is empty.
  */
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,8 +18,9 @@ const read = (path) => readFileSync(at(path), 'utf8');
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const config = JSON.parse(read('config.json'));
-if (config.androidApkUrl && !(config.androidVersion && config.androidSize && /^[0-9a-f]{64}$/i.test(config.androidSha256)))
-  throw new Error('config.json: fill in androidVersion, androidSize and androidSha256 together with androidApkUrl');
+for (const [link, os] of [['androidApkUrl', 'android'], ['windowsInstallerUrl', 'windows']])
+  if (config[link] && !(config[`${os}Version`] && config[`${os}Size`] && /^[0-9a-f]{64}$/i.test(config[`${os}Sha256`])))
+    throw new Error(`config.json: fill in ${os}Version, ${os}Size and ${os}Sha256 together with ${link}`);
 const button = (label, platform, url, detail = '') =>
   url
     ? `<a class="store" href="${escape(url)}">${label}${detail && `<small>${escape(detail)}</small>`}</a>`
@@ -28,7 +30,10 @@ const values = {
   ...Object.fromEntries(Object.entries(config).map(([key, value]) => [key, escape(value)])),
   stores:
     button('Download for Android', 'Android', config.androidApkUrl, `Version ${config.androidVersion}, ${config.androidSize}`) +
-    button('Get it on Microsoft Store', 'Windows', config.microsoftStoreUrl),
+    (config.windowsInstallerUrl
+      ? button('Download Windows installer', '', config.windowsInstallerUrl, `Version ${config.windowsVersion}, ${config.windowsSize}`)
+      : '') +
+    button('Get it on Microsoft Store', config.windowsInstallerUrl ? 'Microsoft Store' : 'Windows', config.microsoftStoreUrl),
 };
 const fill = (html) =>
   html.replace(/<!--if (\w+)-->\n?([^]*?)<!--end-->\n?/g, (_, key, text) => (config[key] ? text : '')).replace(/\{\{(\w+)\}\}/g, (_, key) => {

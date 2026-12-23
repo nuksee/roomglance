@@ -34,7 +34,7 @@ a.store:hover{background:#d5e9ff}
 .store.soon{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff3d;color:#fff}
 a.store small{color:#4b5b6b}
 .pitch .how{font-size:16px}
-.how a{color:var(--sky);display:inline-block;padding:8px 0}
+.how a{color:var(--sky);display:inline-block;padding:8px 0;margin:0 12px}
 .store small{font-size:14px;font-weight:450;color:#c1d3e5}
 
 .view{overflow:hidden;aspect-ratio:16/9;background:#0b0d10}

@@ -8,5 +8,9 @@
   "androidVersion": "1.0.1",
   "androidSize": "27 MB",
   "androidSha256": "ed0a7c9f499b769da7c85ed7d4c1ca87850ba901c6dbcdeb9a2519360d40a8ce",
+  "windowsInstallerUrl": "",
+  "windowsVersion": "",
+  "windowsSize": "",
+  "windowsSha256": "",
   "microsoftStoreUrl": ""
 }

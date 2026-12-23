@@ -18,6 +18,21 @@
 <p>If you want to be sure the download is ours, compare its SHA-256 for version {{androidVersion}}:<br><code>{{androidSha256}}</code></p>
 
 <!--end-->
+<!--if windowsInstallerUrl-->
+<h2 id="windows">Installing on Windows</h2>
+<p>You need 64-bit Windows 10 or 11.</p>
+<p>Your browser and Windows will probably warn you about the installer. It does not carry a paid signing certificate, so they can’t confirm who made it. If you’d rather not install it that way, wait for the Microsoft Store version.</p>
+<ol>
+  <li>On <a href="index.html">this website</a>, choose <b>Download Windows installer</b>.</li>
+  <li>If your browser holds the file back, open its downloads list and choose to keep it.</li>
+  <li>Open the file. If you see “Windows protected your PC”, choose <b>More info</b>, check that the file name is Roomglance’s, then choose <b>Run anyway</b>.</li>
+  <li>{{name}} installs and opens. Sign in with your Blink account.</li>
+</ol>
+<p>Only use a file you downloaded from this website. The app does not update itself: come back here for new versions and install them over the old one.</p>
+<h3>Checking the file</h3>
+<p>To be sure the installer is ours, open PowerShell in the folder with the file, type <code>Get-FileHash</code> and a space, drag the file into the window and press Enter. For version {{windowsVersion}}, the result must be:<br><code>{{windowsSha256}}</code></p>
+
+<!--end-->
 <h2>Signing in</h2>
 <h3>“Blink rejected the sign-in (406)”</h3>
 <p>Blink sometimes blocks sign-ins for a short time. Wait a few minutes before you try again, because repeated attempts can make it last longer.</p>
