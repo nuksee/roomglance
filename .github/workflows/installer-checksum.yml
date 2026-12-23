@@ -1,0 +1,27 @@
+name: Installer checksum
+
+# Shows the size and SHA-256 of the Windows installer that a "Windows app" run
+# built, for the download on the web page. Run it by hand with that run's id.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Id of the "Windows app" run
+        required: true
+
+permissions:
+  actions: read
+
+jobs:
+  checksum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Windows-installer
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: |
+          stat --format='%n: %s bytes' *.exe
+          sha256sum *.exe
