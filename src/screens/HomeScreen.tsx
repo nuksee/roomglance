@@ -258,7 +258,7 @@ export default function HomeScreen({
               Signed in as {session.email}
             </Text>
             <Text style={styles.subtitle}>
-              Times are Toronto time · version {Constants.expoConfig?.version ?? '?'}
+              Version {Constants.expoConfig?.version ?? '?'}
             </Text>
             <Pressable
               onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => undefined)}

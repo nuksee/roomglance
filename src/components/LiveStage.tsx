@@ -79,7 +79,7 @@ export default function LiveStage({
     ? 'Not live'
     : compact
       ? `Not live${time ? ` · photo ${time}` : ' · old photo'}`
-      : `Previous camera photo — not live${time ? ` · ${time} (Toronto)` : ''}`;
+      : `Previous camera photo — not live${time ? ` · ${time}` : ''}`;
 
   return (
     <View

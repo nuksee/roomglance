@@ -81,7 +81,7 @@ export default function CameraView(p: Props) {
     : !photo
       ? 'Not live'
       : big
-        ? `Previous camera photo — not live${time ? ` · ${time} (Toronto)` : ''}`
+        ? `Previous camera photo — not live${time ? ` · ${time}` : ''}`
         : `Not live · ${time ? `photo ${time}` : 'old photo'}`;
 
   const sound = p.soundOn ? 'Turn sound off' : 'Turn sound on';

@@ -40,7 +40,7 @@ off. `rms.blink.amazon.dev` relays are verified.
 - Camera list (homescreen: owls + cameras), online state, thumbnails.
 - Fresh snapshot with 409 busy-retry (backoff, up to 4 attempts).
 - Motion-detection toggle per camera.
-- Recent motion clips (last 30 days, Toronto timestamps).
+- Recent motion clips (last 30 days, in your local time).
 - Live view with honest state: until real frames play, the stale thumbnail
   is dimmed and labelled "Previous camera photo — not live" with its
   timestamp; the "Live" badge appears only on actual playback.
@@ -110,7 +110,6 @@ Update `site/src/privacy.html` whenever the app stores or sends something new.
 - The Android app's camera list and live view work with real Blink Mini
   cameras. Classic (non-Mini) cameras follow blinkpy's documented behaviour and
   are untested.
-- Times are always shown in Toronto time.
 - Blink's new `rms.blink.amazon.dev:8560` relays may reject unofficial
   sessions right after the auth header (blinkpy issue #1375, since
   2026-12-18). If Blink assigns one, live view fails with a clear error and

@@ -150,7 +150,6 @@ export default function Cameras({ email, onSignedOut }: { email: string | null; 
         </button>
         <div className="account">
           {demo ? null : <span title={email}>{email}</span>}
-          <span>Times are Toronto time</span>
           <div className="account-actions">
             <HelpMenu />
             <button className="link danger" onClick={() => (demo ? signOut() : confirmRef.current?.showModal())}>

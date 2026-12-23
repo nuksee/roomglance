@@ -1,7 +1,7 @@
 {
   "name": "roomglance",
   "productName": "Roomglance",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Watch your Blink cameras live on a Windows PC",
   "author": "Kaveh",
   "private": true,
@@ -38,9 +38,9 @@
         "runFullTrust",
         "microphone"
       ],
-      "identityName": "Placeholder.FromPartnerCenter",
-      "publisher": "CN=Placeholder",
-      "publisherDisplayName": "Kaveh",
+      "identityName": "KavehS.Roomglance",
+      "publisher": "CN=7D19368D-3BF0-4C71-8177-4B4DC476B0C3",
+      "publisherDisplayName": "Kaveh S",
       "backgroundColor": "transparent",
       "languages": [
         "en-US"
