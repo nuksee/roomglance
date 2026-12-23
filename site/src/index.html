@@ -91,3 +91,56 @@
     <div><dt>Don’t rely on it for safety</dt><dd>It does not send motion alerts. Keep the official Blink app for alerts, recordings and camera settings.</dd></div>
   </dl>
 </section>
+
+<dialog class="viewer" aria-label="Screenshot">
+  <div class="stage"><img alt=""></div>
+  <div class="tools">
+    <button type="button" data-step="-1" aria-label="Previous screenshot"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <p aria-live="polite"></p>
+    <button type="button" data-step="1" aria-label="Next screenshot"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+  </div>
+  <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</dialog>
+<script>
+// Screenshots enlarge over the page. Without this script they are plain links to the picture.
+{
+  const links = [...document.querySelectorAll('.gallery a')];
+  const viewer = document.querySelector('.viewer');
+  const stage = viewer.querySelector('.stage');
+  const picture = stage.querySelector('img');
+  let shown = 0;
+  const show = (index) => {
+    shown = (index + links.length) % links.length;
+    const link = links[shown];
+    picture.src = link.href;
+    picture.alt = link.querySelector('img').alt;
+    stage.scrollLeft = 0;
+    viewer.querySelector('p').textContent =
+      `${link.parentElement.querySelector('figcaption').textContent} · ${shown + 1} of ${links.length}`;
+  };
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || !viewer.showModal) return;
+      event.preventDefault();
+      show(index);
+      viewer.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    }),
+  );
+  viewer.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button?.dataset.step) show(shown + Number(button.dataset.step));
+    else if (event.target !== picture && !event.target.closest('.tools')) viewer.close();
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(shown - 1);
+    else if (event.key === 'ArrowRight') show(shown + 1);
+    else return;
+    event.preventDefault();
+  });
+  viewer.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    links[shown].focus({ preventScroll: true });
+  });
+}
+</script>
