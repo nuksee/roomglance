@@ -7,7 +7,7 @@
  * config.json. An empty store link shows the
  * platform as "coming soon", without promising that store.
  */
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -58,5 +58,6 @@ for (const [file, { title, description }] of Object.entries(PAGES)) {
 }
 for (const file of ['style.css', 'hanken-grotesk.woff2', 'hanken-grotesk-LICENSE.txt'])
   copyFileSync(at(`src/${file}`), at(`dist/${file}`));
+cpSync(at('src/photos'), at('dist/photos'), { recursive: true });
 copyFileSync(at('../assets/icon/icon.png'), at('dist/icon.png'));
 console.log(`Built site/dist for "${config.name}"`);
