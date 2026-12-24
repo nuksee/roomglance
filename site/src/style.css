@@ -201,9 +201,12 @@ footer .maker{display:inline;margin:0}
     .phone{--lift:-44px}
   }
 
+}
+@media(prefers-reduced-motion:no-preference) and (scripting:enabled){
   /* Each section below moves once, in its own way, when it is well inside the window.
      The script in index.html puts "waiting" on a part and takes it off to play it; without
-     the script everything is simply there. Text and screenshots never start out invisible. */
+     the script everything is simply there. An offline copy saved by a browser keeps "waiting"
+     but runs no script, hence scripting:enabled. */
   .features path,.path li::before,.path li::after,.path li>*,.know dl div,.gallery figure,.gallery a,.states img,.states figcaption{--ease:cubic-bezier(.2,.7,.2,1)}
 
   /* Honest "Live": the picture brightens first, and only then gets its Live mark. */
@@ -219,11 +222,11 @@ footer .maker{display:inline;margin:0}
   .features .waiting path{stroke-dashoffset:1;opacity:0}
 
   /* Phone screenshots come up side by side; the large Windows one tips up to face you. */
-  .phones figure{transition:translate .8s var(--late,0s) var(--ease)}
+  .phones figure{transform-origin:50% 100%;transition:translate .8s var(--late,0s) var(--ease),scale .8s var(--late,0s) var(--ease)}
   .phones figure:nth-child(2){--late:.1s}
   .phones figure:nth-child(3){--late:.2s}
   .phones figure:nth-child(4){--late:.3s}
-  .phones .waiting{translate:0 70px}
+  .phones .waiting{translate:0 20px;scale:.92} /* less than the gap below, so it never covers anything */
   .shots:not(.phones) figure:first-child a{transform-origin:50% 100%;transition:transform .9s var(--ease)}
   .shots:not(.phones) .waiting:first-child a{transform:perspective(1200px) rotateX(16deg) scale(.94)}
 
@@ -247,7 +250,7 @@ footer .maker{display:inline;margin:0}
   /* Going back to waiting is never animated. */
   .waiting,.waiting *,.waiting ::before,.waiting ::after{transition:none!important}
 }
-@media(max-width:860px) and (prefers-reduced-motion:no-preference){.path.waiting li::after{transform:scale(1,0)}}
+@media(max-width:860px) and (prefers-reduced-motion:no-preference) and (scripting:enabled){.path.waiting li::after{transform:scale(1,0)}}
 @keyframes rise{from{opacity:0;translate:0 20px}}
 @keyframes drift{from{scale:1.01}to{scale:1.06;translate:-1% .8%}}
 @keyframes pulse{50%{opacity:.4}}
