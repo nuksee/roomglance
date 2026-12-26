@@ -128,7 +128,7 @@ b.live{color:var(--live)}
 .private a{color:var(--sky)}
 .private .open{margin-top:16px}
 
-.know dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:clamp(32px,4vw,52px)}
+.know dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,52px) clamp(28px,5vw,72px);margin-top:clamp(32px,4vw,52px)}
 .know dl div{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat;padding-top:23px}
 dt{font-weight:640;font-size:19px;line-height:1.3;text-wrap:balance}
 dd{margin-top:8px;color:var(--soft)}
@@ -243,8 +243,7 @@ footer .maker{display:inline;margin:0}
 
   /* Before you install: a line is ruled above each point. The warnings are always readable. */
   .know dl div{transition:background-size .9s var(--late,0s) var(--ease)}
-  .know dl div:nth-child(2){--late:.12s}
-  .know dl div:nth-child(3){--late:.24s}
+  .know dl div:nth-child(even){--late:.12s}
   .know .waiting{background-size:0 1px}
 
   /* Going back to waiting is never animated. */

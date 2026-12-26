@@ -7,9 +7,14 @@ It connects straight from your device to Blink, with no server in between.
 > or supported by Blink or Amazon. "Blink" and "Amazon" are trademarks of their
 > owners and are used here only to say what the app works with.
 >
-> It uses Blink's private, undocumented API. That may be against Blink's terms,
-> it can stop working at any time, and Blink can restrict an account. Use it
-> with your own account and at your own risk.
+> **Caution**
+>
+> Vibecoded, unaudited, use at your own risk. The code and docs were written by
+> an AI (Claude) in conversation with the author, and tested only with Blink
+> Mini cameras. The app signs in to your Blink account through Blink's private,
+> undocumented API. That may be against Blink's terms, it can stop working at
+> any time, and Blink can restrict your account. Don't rely on it for security.
+> Read the code before you trust it. No warranty.
 
 The Android app is built with Expo / React Native and a custom Kotlin module.
 The Windows app is in `desktop/`.
