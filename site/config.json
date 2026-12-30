@@ -12,5 +12,6 @@
   "windowsVersion": "1.0.4",
   "windowsSize": "140 MB",
   "windowsSha256": "cfb82ad85d7a37cae5d6e5f9f4e678519f360ac3cf5336e10de26ac2740f9b97",
-  "microsoftStoreUrl": ""
+  "microsoftStoreUrl": "https://apps.microsoft.com/detail/9NHP7FL0RB21",
+  "microsoftStoreVersion": "1.0.3"
 }

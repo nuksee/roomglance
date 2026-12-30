@@ -21,6 +21,8 @@ const config = JSON.parse(read('config.json'));
 for (const [link, os] of [['androidApkUrl', 'android'], ['windowsInstallerUrl', 'windows']])
   if (config[link] && !(config[`${os}Version`] && config[`${os}Size`] && /^[0-9a-f]{64}$/i.test(config[`${os}Sha256`])))
     throw new Error(`config.json: fill in ${os}Version, ${os}Size and ${os}Sha256 together with ${link}`);
+if (config.microsoftStoreUrl && !config.microsoftStoreVersion)
+  throw new Error('config.json: fill in microsoftStoreVersion together with microsoftStoreUrl');
 const button = (label, platform, url, detail = '') =>
   url
     ? `<a class="store" href="${escape(url)}">${label}${detail && `<small>${escape(detail)}</small>`}</a>`
@@ -31,7 +33,7 @@ const windows =
   (config.windowsInstallerUrl
     ? button('Download Windows installer', '', config.windowsInstallerUrl, `Version ${config.windowsVersion}, ${config.windowsSize}`)
     : '') +
-  button('Get it on Microsoft Store', config.windowsInstallerUrl ? 'Microsoft Store' : 'Windows', config.microsoftStoreUrl);
+  button('Get it on Microsoft Store', config.windowsInstallerUrl ? 'Microsoft Store' : 'Windows', config.microsoftStoreUrl, `Version ${config.microsoftStoreVersion}`);
 
 const values = {
   ...Object.fromEntries(Object.entries(config).map(([key, value]) => [key, escape(value)])),
